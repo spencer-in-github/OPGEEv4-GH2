@@ -147,7 +147,14 @@ class OnsiteElectricityGeneration(Process):
             if percentage_H2_burned > 0.5:
                 energy_use = self.energy
                 energy_carrier = get_energy_carrier(EN_NATURAL_GAS)
-                energy_use.set_rate(energy_carrier, remaining_energy_needed)
+                # remaining_energy_needed is the ELECTRICITY shortfall, not fuel energy -- divide
+                # by self.efficiency to get the gross NG fuel that must be burned to cover it,
+                # consistent with how waste gas and H2 are handled everywhere else in this process.
+                # Previously this set the NG rate equal to remaining_energy_needed directly, which
+                # implicitly assumed a 100% NG-to-electricity conversion efficiency and understated
+                # NG combustion CO2 (and therefore CI, in every scenario where this branch fires) by
+                # a factor of 1/efficiency (2.5x at the default 40% efficiency).
+                energy_use.set_rate(energy_carrier, remaining_energy_needed / self.efficiency)
                 percentage_H2_burned = 0
                 # Captured, not written via set_combustion_emissions(): the unconditional
                 # emissions.set_from_stream(EM_COMBUSTION, ...) below would otherwise overwrite
