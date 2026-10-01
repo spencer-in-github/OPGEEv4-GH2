@@ -84,7 +84,8 @@ class Drilling(Process):
         wellhead_LHV_rate = field.get_process_data("wellhead_LHV_rate")
         cumulative_export_LHV = field.get_process_data("cumulative_export_LHV")
         # diesel_consumption = wellhead_LHV_rate / cumulative_export_LHV * tot_energy_consumption
-        diesel_consumption = tot_energy_consumption/field.field_production_lifetime.to('day')
+        # TODO: remove the 6 for multiple fracturing
+        diesel_consumption = 6*tot_energy_consumption/field.field_production_lifetime.to('day')
 
         # calculate land use emissions
 
