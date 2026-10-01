@@ -138,6 +138,7 @@ class OnsiteElectricityGeneration(Process):
             percentage_waste_gas_burned if percentage_waste_gas_burned < 1 else 1)
 
         percentage_H2_burned = 0
+        ng_combustion_co2 = None
         if remaining_energy_needed > 0:
             energy_flow_rate_from_H2 = self.energy_rates(H2_in)
             electricity_rate_from_H2 = energy_flow_rate_from_H2 * self.efficiency  # mmbtu/day
@@ -148,7 +149,11 @@ class OnsiteElectricityGeneration(Process):
                 energy_carrier = get_energy_carrier(EN_NATURAL_GAS)
                 energy_use.set_rate(energy_carrier, remaining_energy_needed)
                 percentage_H2_burned = 0
-                self.set_combustion_emissions()
+                # Captured, not written via set_combustion_emissions(): the unconditional
+                # emissions.set_from_stream(EM_COMBUSTION, ...) below would otherwise overwrite
+                # (not accumulate) whatever that call wrote, silently discarding the imported
+                # natural gas's CO2 every time this branch fires.
+                ng_combustion_co2 = self.compute_emission_combustion()
 
             em2 = Stream("emission_stream2", tp=H2_in.tp)
             em2.add_combustion_CO2_from(H2_in, factor=(percentage_H2_burned if percentage_H2_burned < 1 else 1))
@@ -161,7 +166,14 @@ class OnsiteElectricityGeneration(Process):
         self.field.save_process_data(burned_H2_mass_t_d = burned_H2_mass_t_d.to('t/d').magnitude)
         H2_in.multiply_flow_rates(1 - (percentage_H2_burned if percentage_H2_burned < 1 else 1))
         waste_gas_in.subtract_rates_from(H2_in)
+        # set_from_stream (overwrite, not accumulate) is intentional: this process is re-run by
+        # the recycle-stream iteration solver, and each call must fully determine this iteration's
+        # combustion emissions on its own rather than compounding across repeated calls.
         emissions.set_from_stream(EM_COMBUSTION, emission_stream)
+        if ng_combustion_co2 is not None:
+            # Added once, immediately after the set above, within this same call — so it can
+            # never compound across iterations, but the imported-gas CO2 is no longer lost.
+            emissions.add_rate(EM_COMBUSTION, "CO2", ng_combustion_co2)
 
         # # step 5 record energy used
         # # TODO: this is commented out bcuz we are producing energy
