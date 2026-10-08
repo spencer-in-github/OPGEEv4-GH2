@@ -1,0 +1,78 @@
+import pandas as pd, numpy as np, sys, os
+import matplotlib; matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from analyze import LABEL, EF_GRID, EF_RENEW, EF_DIESEL
+out=sys.argv[1] if len(sys.argv)>1 else '/home/claude/es/out'
+T=pd.read_csv(f'{out}/per_trial_ci_by_electricity_source.csv')
+plt.rcParams.update({'font.family':'DejaVu Sans','font.size':8,'axes.spines.top':False,'axes.spines.right':False,
+                     'axes.edgecolor':'#52514e','axes.labelcolor':'#0b0b0b','xtick.color':'#52514e','ytick.color':'#52514e'})
+SC=['onsite','renewable','grid','diesel']
+NAME={'onsite':'Onsite tail-gas generation (base)','renewable':f'Renewable electricity ({EF_RENEW:g} g/kWh)',
+      'grid':f'US average grid ({EF_GRID:.0f} g/kWh)','diesel':f'Diesel generator ({EF_DIESEL:.0f} g/kWh)'}
+COL={'onsite':'#2a78d6','grid':'#eb6834','renewable':'#1baf7a','diesel':'#eda100'}
+CFG=list(LABEL)
+INK='#0b0b0b'; MUTED='#898781'; THR='#e34948'
+
+# ---- Fig A: CI distribution by configuration and electricity source
+fig,ax=plt.subplots(figsize=(7.2,3.4))
+w=0.19
+for i,s in enumerate(SC):
+    for j,c in enumerate(CFG):
+        v=T[T.config==c][s]; x=j+(i-1.5)*(w+0.02)
+        lo,hi,m,med=v.quantile(.05),v.quantile(.95),v.mean(),v.median()
+        q1,q3=v.quantile(.25),v.quantile(.75)
+        ax.plot([x,x],[lo,hi],color=COL[s],lw=1.2,solid_capstyle='round',zorder=2)
+        ax.add_patch(plt.Rectangle((x-w/2,q1),w,q3-q1,facecolor=COL[s],edgecolor='white',lw=1,zorder=3))
+        ax.plot([x-w/2,x+w/2],[med,med],color='white',lw=1.2,zorder=4)
+        ax.plot(x,m,'o',ms=3.2,mfc='white',mec=INK,mew=0.8,zorder=5)
+for y,l in [(0.45,'0.45'),(4.0,'4.0')]:
+    ax.axhline(y,color=THR,lw=0.8,ls=(0,(3,2)),zorder=1)
+    ax.text(len(CFG)-0.5,y*1.04,f'{l}',color=THR,va='bottom',ha='right',fontsize=6.5)
+ax.set_xticks(range(len(CFG))); ax.set_xticklabels([LABEL[c].replace(', ','\n') for c in CFG])
+ax.set_ylabel('Carbon intensity (kg CO$_2$e/kg H$_2$)')
+ax.set_yscale('log'); ax.set_yticks([0.1,0.2,0.5,1,2,5,10,20]); ax.set_yticklabels(['0.1','0.2','0.5','1','2','5','10','20'])
+ax.grid(axis='y',color='#e6e5e0',lw=0.6,zorder=0)
+h=[plt.Rectangle((0,0),1,1,fc=COL[s]) for s in SC]
+ax.legend(h,[NAME[s] for s in SC],ncol=2,frameon=False,loc='upper left',fontsize=7,bbox_to_anchor=(0,1.18))
+fig.text(0.99,0.01,'Box: 25th–75th percentile; line: 5th–95th; white bar: median; dot: mean. Dashed: 45V tiers.',ha='right',fontsize=6,color=MUTED)
+fig.tight_layout(); fig.savefig(f'{out}/fig_energy_source_ci_by_config.png',dpi=300); fig.savefig(f'{out}/fig_energy_source_ci_by_config.pdf'); plt.close(fig)
+
+# ---- Fig B: CI vs electricity emission factor (mean and 5-95% band), by configuration
+EF=np.linspace(0,1000,101)
+fig,axs=plt.subplots(2,3,figsize=(7.2,4.4),sharex=True)
+for ax,c in zip(axs.flat,CFG):
+    g=T[T.config==c]
+    M=g.ext_noelec.values[:,None]+g.kWh_per_kg.values[:,None]*EF[None,:]/1000
+    ax.fill_between(EF,np.percentile(M,5,0),np.percentile(M,95,0),color='#898781',alpha=0.18,lw=0)
+    ax.plot(EF,M.mean(0),color=INK,lw=1.6)
+    on=g.onsite; ax.axhspan(on.quantile(.05),on.quantile(.95),color=COL['onsite'],alpha=0.12,lw=0)
+    ax.axhline(on.mean(),color=COL['onsite'],lw=1.4)
+    for s,ef in [('renewable',EF_RENEW),('grid',EF_GRID),('diesel',EF_DIESEL)]:
+        ax.plot(ef,g[s].mean(),'o',ms=5,color=COL[s],mec='white',mew=1,zorder=5)
+    for y in (0.45,4.0): ax.axhline(y,color=THR,lw=0.7,ls=(0,(3,2)))
+    ax.set_title(LABEL[c],fontsize=8,loc='left',color=INK)
+    ax.set_ylim(0,max(8,np.percentile(M,95,0).max()*1.05) if 'agr' not in c else None)
+    ax.grid(color='#e6e5e0',lw=0.5)
+for ax in axs[1]: ax.set_xlabel('Electricity emission factor (g CO$_2$e/kWh)')
+for ax in axs[:,0]: ax.set_ylabel('CI (kg CO$_2$e/kg H$_2$)')
+h=[plt.Line2D([],[],color=INK,lw=1.6),plt.Rectangle((0,0),1,1,fc='#898781',alpha=.3),plt.Line2D([],[],color=COL['onsite'],lw=1.4)]+\
+  [plt.Line2D([],[],marker='o',ls='',color=COL[s],mec='white') for s in ['renewable','grid','diesel']]
+fig.legend(h,['External electricity, mean','External, 5th–95th pct','Onsite tail gas (base), mean ±5–95% band','Renewable','US grid','Diesel generator'],
+           ncol=3,frameon=False,fontsize=7,loc='upper center',bbox_to_anchor=(0.5,1.0))
+fig.tight_layout(rect=(0,0,1,0.92)); fig.savefig(f'{out}/fig_ci_vs_electricity_ef.png',dpi=300); fig.savefig(f'{out}/fig_ci_vs_electricity_ef.pdf'); plt.close(fig)
+
+# ---- Fig C: probability of meeting thresholds
+R=pd.read_csv(f'{out}/summary_by_electricity_source.csv')
+groups=['H2-rich','CH4-bearing','Acid-bearing']
+fig,axs=plt.subplots(1,2,figsize=(7.2,2.6),sharey=True)
+for ax,(col,ttl) in zip(axs,[('P_le_045','P(CI ≤ 0.45)'),('P_le_4','P(CI ≤ 4.0)')]):
+    for i,s in enumerate(SC):
+        vals=[R[(R.group==g)&(R.scenario==s)][col].iloc[0] for g in groups]
+        x=np.arange(3)+(i-1.5)*0.2
+        ax.bar(x,vals,width=0.18,color=COL[s],edgecolor='white',lw=1)
+        for xx,v in zip(x,vals): ax.text(xx,v+0.02,f'{v:.0%}',ha='center',fontsize=4.8,color='#52514e')
+    ax.set_xticks(range(3)); ax.set_xticklabels(groups); ax.set_title(ttl,loc='left',fontsize=8)
+    ax.set_ylim(0,1.12); ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1)); ax.grid(axis='y',color='#e6e5e0',lw=0.5)
+fig.legend([plt.Rectangle((0,0),1,1,fc=COL[s]) for s in SC],[NAME[s] for s in SC],ncol=4,frameon=False,fontsize=6.5,loc='upper center')
+fig.tight_layout(rect=(0,0,1,0.88)); fig.savefig(f'{out}/fig_threshold_probability.png',dpi=300); fig.savefig(f'{out}/fig_threshold_probability.pdf'); plt.close(fig)
+print('figures written')
