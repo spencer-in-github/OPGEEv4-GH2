@@ -15,13 +15,12 @@ INK='#0b0b0b'; MUTED='#898781'; THR='#e34948'
 
 # ---- Fig A: CI distribution by configuration and electricity source (H2-rich split by tail-gas disposal)
 def panel(r):
-    if r.regime!='H2-rich': return LABEL[r.config]
-    return LABEL[r.config]+(', reinject' if r.tailgas_disposal=='reinject surplus' else ', burn all')
+    if r.regime=='H2-rich': return 'H2-rich, '+('reinject surplus' if r.tailgas_disposal=='reinject surplus' else 'burn all tail gas')
+    if r.regime=='CH4-bearing': return 'CH4-bearing'
+    return LABEL[r.config]
 T['panel']=T.apply(panel,axis=1)
-PAN=[]
-for c in CFG:
-    PAN+= [LABEL[c]+', reinject',LABEL[c]+', burn all'] if c.startswith('H2') else [LABEL[c]]
-fig,ax=plt.subplots(figsize=(7.2,3.6))
+PAN=['H2-rich, reinject surplus','H2-rich, burn all tail gas','CH4-bearing','Acid, dehydration+PSA','Acid, amine AGR']
+fig,ax=plt.subplots(figsize=(7.2,3.4))
 w=0.19
 for i,s in enumerate(SC):
     for j,c in enumerate(PAN):
@@ -35,7 +34,7 @@ for i,s in enumerate(SC):
 for y,l in [(0.45,'0.45'),(4.0,'4.0')]:
     ax.axhline(y,color=THR,lw=0.8,ls=(0,(3,2)),zorder=1)
     ax.text(len(PAN)-0.5,y*1.04,f'{l}',color=THR,va='bottom',ha='right',fontsize=6.5)
-ax.set_xticks(range(len(PAN))); ax.set_xticklabels([c.replace(', ','\n') for c in PAN],fontsize=6.5)
+ax.set_xticks(range(len(PAN))); ax.set_xticklabels([c.replace(', ','\n') for c in PAN],fontsize=7)
 ax.set_ylabel('Carbon intensity (kg CO$_2$e/kg H$_2$)')
 ax.set_yscale('log'); ax.set_yticks([0.1,0.2,0.5,1,2,5,10,20]); ax.set_yticklabels(['0.1','0.2','0.5','1','2','5','10','20'])
 ax.grid(axis='y',color='#e6e5e0',lw=0.6,zorder=0)
@@ -47,8 +46,9 @@ fig.tight_layout(); fig.savefig(f'{out}/fig_energy_source_ci_by_config.png',dpi=
 # ---- Fig B: CI vs electricity emission factor (mean and 5-95% band), by configuration
 EF=np.linspace(0,1000,101)
 fig,axs=plt.subplots(2,3,figsize=(7.2,4.4),sharex=True)
-for ax,c in zip(axs.flat,CFG):
-    g=T[T.config==c]
+axs.flat[-1].axis('off')
+for ax,c in zip(axs.flat,PAN):
+    g=T[T.panel==c]
     M=g.ext_noelec.values[:,None]+g.kWh_per_kg.values[:,None]*EF[None,:]/1000
     ax.fill_between(EF,np.percentile(M,5,0),np.percentile(M,95,0),color='#898781',alpha=0.18,lw=0)
     ax.plot(EF,M.mean(0),color=INK,lw=1.6)
@@ -57,10 +57,11 @@ for ax,c in zip(axs.flat,CFG):
     for s,ef in [('renewable',EF_RENEW),('grid',EF_GRID),('diesel',EF_DIESEL)]:
         ax.plot(ef,g[s].mean(),'o',ms=5,color=COL[s],mec='white',mew=1,zorder=5)
     for y in (0.45,4.0): ax.axhline(y,color=THR,lw=0.7,ls=(0,(3,2)))
-    ax.set_title(LABEL[c],fontsize=8,loc='left',color=INK)
+    ax.set_title(c,fontsize=8,loc='left',color=INK)
     ax.set_ylim(0,max(8,np.percentile(M,95,0).max()*1.05) if 'agr' not in c else None)
     ax.grid(color='#e6e5e0',lw=0.5)
-for ax in axs[1]: ax.set_xlabel('Electricity emission factor (g CO$_2$e/kWh)')
+for ax in list(axs[1][:2])+[axs[0][2]]: ax.tick_params(labelbottom=True)
+for ax in list(axs[1][:2])+[axs[0][2]]: ax.set_xlabel('Electricity emission factor (g CO$_2$e/kWh)')
 for ax in axs[:,0]: ax.set_ylabel('CI (kg CO$_2$e/kg H$_2$)')
 h=[plt.Line2D([],[],color=INK,lw=1.6),plt.Rectangle((0,0),1,1,fc='#898781',alpha=.3),plt.Line2D([],[],color=COL['onsite'],lw=1.4)]+\
   [plt.Line2D([],[],marker='o',ls='',color=COL[s],mec='white') for s in ['renewable','grid','diesel']]

@@ -75,7 +75,7 @@ if __name__=='__main__':
     S=['onsite','renewable','grid','diesel']
     rows=[]
     H2=T[T.regime=='H2-rich']
-    split=[(f"{LABEL[c]} ({o})",g) for (c,o),g in H2.groupby(['config','tailgas_disposal'],sort=False)]
+    split=[(f"H2-rich ({o})",g) for o,g in H2.groupby('tailgas_disposal',sort=False)]
     for key,g in list(T.groupby('config',sort=False))+split+list(T.groupby('regime',sort=False))+[('All',T)]:
         for s in S:
             v=g[s]
