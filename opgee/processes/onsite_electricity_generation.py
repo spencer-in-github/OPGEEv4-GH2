@@ -13,14 +13,14 @@ from openpyxl.styles.builtins import output
 from .shared import get_energy_consumption
 from ..combine_streams import combine_streams
 from ..core import TemperaturePressure
-from ..emissions import EM_COMBUSTION
+from ..emissions import EM_COMBUSTION, EM_OTHER
 from ..units import ureg
 from ..error import OpgeeException
 from ..log import getLogger
 from ..process import Process
 from ..stream import Stream
 from ..thermodynamics import Gas
-from ..energy import EN_ELECTRICITY, EN_NATURAL_GAS
+from ..energy import EN_ELECTRICITY, EN_NATURAL_GAS, EN_DIESEL
 from .shared import get_energy_carrier
 
 _logger = getLogger(__name__)
@@ -60,6 +60,10 @@ class OnsiteElectricityGeneration(Process):
         self.waste_P = self.field.attr("PSA_waste_gas_P")
         self.waste_T = self.field.attr("PSA_waste_gas_T")
         self.waste_gas_reinjection_option = self.field.attr("onsite_generation_waste_gas_reinjection")
+        self.electricity_source = self.field.attr("electricity_source")
+        self.grid_EF = self.field.attr("grid_electricity_EF")
+        self.renewable_EF = self.field.attr("renewable_electricity_EF")
+        self.diesel_generator_efficiency = self.field.attr("diesel_generator_efficiency")
 
     def run(self, analysis):
         """
@@ -93,6 +97,12 @@ class OnsiteElectricityGeneration(Process):
         required_energy = sum(energy_list)
         # debug purpose: to check which process is using so much energy:
         process_energy_dict = {proc.name: proc.energy.get_rate("Electricity") for proc in self.field.processes() if proc != self}
+
+        if self.electricity_source != "onsite_waste_gas":
+            self.supply_from_external_source(waste_gas_in, required_energy)
+            self.set_iteration_value(required_energy)
+            self.set_embodied_emissions()
+            return
 
         # step 2 calculate the energy density of the current gas stream
         # step 3 calculate how much electricity can be generated from the current gas stream
@@ -172,7 +182,6 @@ class OnsiteElectricityGeneration(Process):
         burned_H2_mass_t_d = H2_in.total_flow_rate() * percentage_H2_burned # t/d
         self.field.save_process_data(burned_H2_mass_t_d = burned_H2_mass_t_d.to('t/d').magnitude)
         H2_in.multiply_flow_rates(1 - (percentage_H2_burned if percentage_H2_burned < 1 else 1))
-        waste_gas_in.subtract_rates_from(H2_in)
         # set_from_stream (overwrite, not accumulate) is intentional: this process is re-run by
         # the recycle-stream iteration solver, and each call must fully determine this iteration's
         # combustion emissions on its own rather than compounding across repeated calls.
@@ -192,6 +201,66 @@ class OnsiteElectricityGeneration(Process):
         self.set_iteration_value(required_energy)
 
         self.set_embodied_emissions()
+
+    def supply_from_external_source(self, waste_gas_in, required_energy):
+        """
+        Meet the field's electricity demand from a source other than the PSA tail gas:
+        grid electricity, renewable electricity, or an onsite diesel generator.
+
+        The tail gas is then not used for power. With waste gas reinjection (option 1) all of it
+        flows on to the reinjection compressor; otherwise (option 0) it is combusted for disposal,
+        as in the onsite case, but without energy recovery. No product H2 or imported natural gas
+        is burned.
+
+        Purchased electricity is charged at a life-cycle emission factor (g CO2e/kWh), booked as
+        "Other" CO2. The diesel generator burns required_energy / efficiency of diesel; its
+        combustion CO2 is booked as "Combustion" and the diesel upstream (well-to-tank) burden
+        from upstream-CI.csv as "Other".
+
+        :param waste_gas_in: (Stream) PSA tail gas, leaving this process
+        :param required_energy: (pint.Quantity) electricity demand of all other processes
+        :return: none
+        """
+        field = self.field
+        emissions = self.emissions
+        emission_stream = Stream("emission_stream", tp=waste_gas_in.tp)
+
+        percentage_waste_gas_burned = 0 if self.waste_gas_reinjection_option == 1 else 1
+        if percentage_waste_gas_burned:
+            emission_stream.add_combustion_CO2_from(waste_gas_in, factor=1)
+
+        burned_waste_gas_energy = self.energy_rates(waste_gas_in) * percentage_waste_gas_burned
+        field.save_process_data(percentage_waste_gas_burned=percentage_waste_gas_burned)
+        field.save_process_data(
+            burned_waste_gas_mass_t_d=(waste_gas_in.total_flow_rate() * percentage_waste_gas_burned).to('t/d').m)
+        field.save_process_data(burned_waste_gas_energy_mmbtu_d=burned_waste_gas_energy.to('mmbtu/d').m)
+        field.save_process_data(percentage_H2_burned=0)
+        field.save_process_data(burned_H2_mass_t_d=0)
+        waste_gas_in.multiply_flow_rates(1 - percentage_waste_gas_burned)
+
+        # set_from_stream overwrites, so repeated calls by the recycle solver don't accumulate
+        emissions.set_from_stream(EM_COMBUSTION, emission_stream)
+
+        electricity = ureg.Quantity(required_energy.to("mmbtu/day").m, "mmbtu/day")
+        electricity_kWh = electricity.to("kWh/day")
+
+        if self.electricity_source == "grid":
+            emissions.set_rate(EM_OTHER, "CO2", (electricity_kWh * self.grid_EF).to("tonne/day"))
+
+        elif self.electricity_source == "renewable":
+            emissions.set_rate(EM_OTHER, "CO2", (electricity_kWh * self.renewable_EF).to("tonne/day"))
+
+        elif self.electricity_source == "diesel_generator":
+            diesel = electricity / self.diesel_generator_efficiency
+            self.energy.set_rate(get_energy_carrier("Diesel_engine"), diesel)
+            emissions.add_rate(EM_COMBUSTION, "CO2", self.compute_emission_combustion())
+            upstream_EF = field.upstream_CI.loc[EN_DIESEL, "EF"]
+            if not isinstance(upstream_EF, ureg.Quantity):
+                upstream_EF = ureg.Quantity(upstream_EF, "g/mmbtu")
+            emissions.set_rate(EM_OTHER, "CO2", (diesel * upstream_EF).to("tonne/day"))
+
+        else:
+            raise OpgeeException(f"{self.name}: unknown electricity_source '{self.electricity_source}'")
 
     def energy_rates(self, input):
         return self.field.gas.energy_flow_rate(input)
