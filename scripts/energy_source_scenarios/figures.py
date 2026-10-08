@@ -13,12 +13,19 @@ COL={'onsite':'#2a78d6','grid':'#eb6834','renewable':'#1baf7a','diesel':'#eda100
 CFG=list(LABEL)
 INK='#0b0b0b'; MUTED='#898781'; THR='#e34948'
 
-# ---- Fig A: CI distribution by configuration and electricity source
-fig,ax=plt.subplots(figsize=(7.2,3.4))
+# ---- Fig A: CI distribution by configuration and electricity source (H2-rich split by tail-gas disposal)
+def panel(r):
+    if r.regime!='H2-rich': return LABEL[r.config]
+    return LABEL[r.config]+(', reinject' if r.tailgas_disposal=='reinject surplus' else ', burn all')
+T['panel']=T.apply(panel,axis=1)
+PAN=[]
+for c in CFG:
+    PAN+= [LABEL[c]+', reinject',LABEL[c]+', burn all'] if c.startswith('H2') else [LABEL[c]]
+fig,ax=plt.subplots(figsize=(7.2,3.6))
 w=0.19
 for i,s in enumerate(SC):
-    for j,c in enumerate(CFG):
-        v=T[T.config==c][s]; x=j+(i-1.5)*(w+0.02)
+    for j,c in enumerate(PAN):
+        v=T[T.panel==c][s]; x=j+(i-1.5)*(w+0.02)
         lo,hi,m,med=v.quantile(.05),v.quantile(.95),v.mean(),v.median()
         q1,q3=v.quantile(.25),v.quantile(.75)
         ax.plot([x,x],[lo,hi],color=COL[s],lw=1.2,solid_capstyle='round',zorder=2)
@@ -27,8 +34,8 @@ for i,s in enumerate(SC):
         ax.plot(x,m,'o',ms=3.2,mfc='white',mec=INK,mew=0.8,zorder=5)
 for y,l in [(0.45,'0.45'),(4.0,'4.0')]:
     ax.axhline(y,color=THR,lw=0.8,ls=(0,(3,2)),zorder=1)
-    ax.text(len(CFG)-0.5,y*1.04,f'{l}',color=THR,va='bottom',ha='right',fontsize=6.5)
-ax.set_xticks(range(len(CFG))); ax.set_xticklabels([LABEL[c].replace(', ','\n') for c in CFG])
+    ax.text(len(PAN)-0.5,y*1.04,f'{l}',color=THR,va='bottom',ha='right',fontsize=6.5)
+ax.set_xticks(range(len(PAN))); ax.set_xticklabels([c.replace(', ','\n') for c in PAN],fontsize=6.5)
 ax.set_ylabel('Carbon intensity (kg CO$_2$e/kg H$_2$)')
 ax.set_yscale('log'); ax.set_yticks([0.1,0.2,0.5,1,2,5,10,20]); ax.set_yticklabels(['0.1','0.2','0.5','1','2','5','10','20'])
 ax.grid(axis='y',color='#e6e5e0',lw=0.6,zorder=0)

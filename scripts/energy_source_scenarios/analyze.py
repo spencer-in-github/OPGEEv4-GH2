@@ -60,6 +60,10 @@ def config_table(cfg):
     t['diesel']=t.ext_noelec+t.kWh_per_kg*EF_DIESEL/1000
     t['breakeven_EF']=(t.onsite-t.ext_noelec)/t.kWh_per_kg*1000
     t['config']=cfg; t['regime']=REGIME[cfg]
+    td=pd.read_csv(f'{MS}/{cfg}/mcs/{CONFIGS[cfg]}_Y0/trial_data.csv')
+    col='onsite_generation_waste_gas_reinjection'
+    opt=td.set_index('trial_num')[col] if col in td.columns else pd.Series(1,index=td.trial_num)
+    t['tailgas_disposal']=t.index.map(opt).map({1:'reinject surplus',0:'burn all'})
     return t.reset_index()
 
 if __name__=='__main__':
@@ -70,7 +74,9 @@ if __name__=='__main__':
     T.to_csv(f'{out}/per_trial_ci_by_electricity_source.csv',index=False)
     S=['onsite','renewable','grid','diesel']
     rows=[]
-    for key,g in list(T.groupby('config',sort=False))+list(T.groupby('regime',sort=False))+[('All',T)]:
+    H2=T[T.regime=='H2-rich']
+    split=[(f"{LABEL[c]} ({o})",g) for (c,o),g in H2.groupby(['config','tailgas_disposal'],sort=False)]
+    for key,g in list(T.groupby('config',sort=False))+split+list(T.groupby('regime',sort=False))+[('All',T)]:
         for s in S:
             v=g[s]
             rows.append(dict(group=LABEL.get(key,key),scenario=s,n=len(v),mean=v.mean(),p5=v.quantile(.05),p50=v.median(),p95=v.quantile(.95),
