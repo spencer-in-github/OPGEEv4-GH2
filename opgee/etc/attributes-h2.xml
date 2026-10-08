@@ -80,9 +80,9 @@
       <AttrDef name = "onsite_generation_waste_gas_reinjection" type = "binary" desc ="1 for reinjection for waste gas after onsite electricity generation; 0 for vent">1</AttrDef>
       <!-- Electricity supply scenarios (see OnsiteElectricityGeneration). The emission factors are
            life-cycle values in g CO2e per kWh delivered. Defaults:
-           grid: US national average, EPA eGRID2022 total output CO2e rate (823 lb/MWh = 373 g/kWh)
-                 plus ~10% upstream fuel-cycle burden, ~410 g/kWh (cf. 549 g/kWh in OPGEE's GREET-based upstream-CI table).
-           renewable: wind/solar mix, IPCC AR5 WGIII Annex III life-cycle medians (wind 11-12, utility PV 48 g/kWh), 25 g/kWh.
+           grid: US national average, EPA eGRID2022 total output CO2e rate (827.5 lb/MWh = 375 g/kWh, combustion only)
+                 plus an assumed ~10% upstream fuel-cycle burden, ~410 g/kWh (cf. 549 g/kWh in OPGEE's GREET-based upstream-CI table).
+           renewable: wind/solar mix within the IPCC AR5 WGIII Annex III life-cycle medians (onshore wind 11, utility PV 48 g/kWh), 25 g/kWh.
            diesel_generator: diesel genset at 35% LHV efficiency; combustion EF from process-specific-EF.csv
                  plus diesel upstream EF from upstream-CI.csv (no separate EF attribute). -->
       <AttrDef name="electricity_source" type="str" options="electricity_source"
