@@ -14,8 +14,6 @@ dependencies:
   - numpy
   - pandas
   - pint
-  - flexparser<0.4  # flexparser 0.4 breaks pint 0.24 import (frozen dataclass TypeError)
-  - flexcache<0.3
   - pint-pandas
   - pip
   - pydot
