@@ -33,7 +33,7 @@ for i,s in enumerate(SC):
         ax.plot(x,m,'o',ms=3.2,mfc='white',mec=INK,mew=0.8,zorder=5)
 for y,l in [(0.45,'0.45'),(4.0,'4.0')]:
     ax.axhline(y,color=THR,lw=0.8,ls=(0,(3,2)),zorder=1)
-    ax.text(-0.45,y*1.04,f'{l}',color=THR,va='bottom',ha='left',fontsize=6.5)
+    ax.text(0.5,y*1.04,f'{l}',color=THR,va='bottom',ha='center',fontsize=6.5)
 ax.set_xticks(range(len(PAN))); ax.set_xticklabels([c.replace(', ','\n')+f'\n(N={(T.panel==c).sum()})' for c in PAN],fontsize=7)
 for j,c in enumerate(PAN):
     tq=T[T.panel==c].tailgas_EF.quantile([.05,.5,.95]).values
