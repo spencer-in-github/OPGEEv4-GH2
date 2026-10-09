@@ -37,6 +37,15 @@ def elec_ci(resdir):
     m['year']=m.field.map(year_of)
     return m[['trial','year','CI']]
 
+GEN_EFF=0.40   # onsite tail-gas generator efficiency in OnsiteElectricityGeneration
+def tailgas_ef(resdir):
+    """g CO2/kWh of onsite electricity from burning tail gas, per trial (burned-energy weighted over years)."""
+    e=pd.concat([pd.read_csv(f) for f in glob.glob(f'{resdir}/electricity_*.csv')])
+    r=pd.to_numeric(e.waste_emission_rate_g_MJ,errors='coerce'); w=pd.to_numeric(e.burned_waste_gas_energy_mmbtu_d,errors='coerce')
+    d=pd.DataFrame({'trial':e.trial,'x':r*w,'w':w}).dropna()
+    g=d.groupby('trial').sum()
+    return (g.x/g.w*3.6/GEN_EFF).rename('tailgas_EF')
+
 def config_table(cfg):
     msr=f'{MS}/{cfg}/mcs/results'
     ms=total_ci(msr); eo=read(msr,'energy_output'); eo['year']=eo.field.map(year_of)
@@ -51,6 +60,7 @@ def config_table(cfg):
     br=f'{WK}/{cfg}/onsite_waste_gas/mcs/results'
     base_sub=sub(total_ci(br)).rename('base_sub') if glob.glob(f'{br}/carbon_intensity_*.csv') else ms_sub.rename('base_sub')
     t=pd.concat([ms_full,ms_sub,base_sub,grid_sub,el_sub],axis=1,join='inner')
+    t=t.join(tailgas_ef(msr))
     t['onsite']=t.ms_full+(t.base_sub-t.ms_sub)
     t['grid_run']=t.onsite+(t.grid_sub-t.base_sub)
     t['kWh_per_kg']=t.elec_grid_sub/EF_RUN*1000

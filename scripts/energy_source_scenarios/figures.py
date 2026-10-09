@@ -11,7 +11,7 @@ NAME={'onsite':'Onsite tail-gas generation (base)','renewable':f'Renewable elect
       'grid':f'US average grid ({EF_GRID:.0f} g/kWh)','diesel':f'Diesel generator ({EF_DIESEL:.0f} g/kWh)'}
 COL={'onsite':'#2a78d6','grid':'#eb6834','renewable':'#1baf7a','diesel':'#eda100'}
 CFG=list(LABEL)
-INK='#0b0b0b'; MUTED='#898781'; THR='#e34948'
+INK='#0b0b0b'; TG='#8a4fbf'; MUTED='#898781'; THR='#e34948'
 
 # ---- Fig A: CI distribution by configuration and electricity source (H2-rich split by tail-gas disposal)
 def panel(r):
@@ -45,10 +45,16 @@ fig.tight_layout(); fig.savefig(f'{out}/fig_energy_source_ci_by_config.png',dpi=
 
 # ---- Fig B: CI vs electricity emission factor (mean and 5-95% band), by configuration
 EF=np.linspace(0,1000,101)
-fig,axs=plt.subplots(2,3,figsize=(7.2,4.4),sharex=True)
+fig,axs=plt.subplots(2,3,figsize=(7.2,4.6))
 axs.flat[-1].axis('off')
 for ax,c in zip(axs.flat,PAN):
     g=T[T.panel==c]
+    tq=g.tailgas_EF.quantile([.05,.5,.95]).values
+    xmax=max(1050,tq[2]*1.08); EF=np.linspace(0,xmax,121)
+    ax.axvspan(tq[0],tq[2],color=TG,alpha=0.13,lw=0,zorder=0)
+    ax.axvline(tq[1],color=TG,lw=1.2,ls=(0,(4,2)),zorder=1)
+    ax.text(tq[1],0.97,f' tail gas\n {tq[1]:.0f} ({tq[0]:.0f}–{tq[2]:.0f})',transform=ax.get_xaxis_transform(),color=TG,fontsize=6,va='top',ha='left')
+    ax.set_xlim(-30,xmax)
     M=g.ext_noelec.values[:,None]+g.kWh_per_kg.values[:,None]*EF[None,:]/1000
     ax.fill_between(EF,np.percentile(M,5,0),np.percentile(M,95,0),color='#898781',alpha=0.18,lw=0)
     ax.plot(EF,M.mean(0),color=INK,lw=1.6)
@@ -61,13 +67,15 @@ for ax,c in zip(axs.flat,PAN):
     ax.set_ylim(0,max(8,np.percentile(M,95,0).max()*1.05) if 'agr' not in c else None)
     ax.grid(color='#e6e5e0',lw=0.5)
 for ax in list(axs[1][:2])+[axs[0][2]]: ax.tick_params(labelbottom=True)
-for ax in list(axs[1][:2])+[axs[0][2]]: ax.set_xlabel('Electricity emission factor (g CO$_2$e/kWh)')
+for ax in list(axs[1][:2])+[axs[0][2]]: ax.set_xlabel('Electricity EF (g CO$_2$e/kWh)')
 for ax in axs[:,0]: ax.set_ylabel('CI (kg CO$_2$e/kg H$_2$)')
 h=[plt.Line2D([],[],color=INK,lw=1.6),plt.Rectangle((0,0),1,1,fc='#898781',alpha=.3),plt.Line2D([],[],color=COL['onsite'],lw=1.4)]+\
-  [plt.Line2D([],[],marker='o',ls='',color=COL[s],mec='white') for s in ['renewable','grid','diesel']]
-fig.legend(h,['External electricity, mean','External, 5th–95th pct','Onsite tail gas (base), mean ±5–95% band','Renewable','US grid','Diesel generator'],
-           ncol=3,frameon=False,fontsize=7,loc='upper center',bbox_to_anchor=(0.5,1.0))
-fig.tight_layout(rect=(0,0,1,0.92)); fig.savefig(f'{out}/fig_ci_vs_electricity_ef.png',dpi=300); fig.savefig(f'{out}/fig_ci_vs_electricity_ef.pdf'); plt.close(fig)
+  [plt.Line2D([],[],marker='o',ls='',color=COL[s],mec='white') for s in ['renewable','grid','diesel']]+\
+  [plt.Line2D([],[],color=TG,lw=1.2,ls=(0,(4,2)))]
+fig.legend(h,['External electricity, mean','External, 5th–95th pct','Onsite tail gas (base), mean ±5–95% band','Renewable','US grid','Diesel generator','Tail-gas power EF, median (shaded 5th–95th)'],
+           ncol=3,frameon=False,fontsize=6.5,loc='upper center',bbox_to_anchor=(0.5,1.0))
+fig.text(0.99,0.01,'Tail-gas power EF = CO$_2$ from burning PSA tail gas per kWh generated (40% efficiency), excluding burned H$_2$/imported NG.',ha='right',fontsize=5.5,color=MUTED)
+fig.tight_layout(rect=(0,0.02,1,0.9)); fig.savefig(f'{out}/fig_ci_vs_electricity_ef.png',dpi=300); fig.savefig(f'{out}/fig_ci_vs_electricity_ef.pdf'); plt.close(fig)
 
 # ---- Fig C: probability of meeting thresholds
 R=pd.read_csv(f'{out}/summary_by_electricity_source.csv')
