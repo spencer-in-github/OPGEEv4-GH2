@@ -79,8 +79,8 @@ for ax,(col,ttl) in zip(axs,[('P_le_045','P(CI ≤ 0.45)'),('P_le_4','P(CI ≤ 4
         x=np.arange(3)+(i-1.5)*0.2
         ax.bar(x,vals,width=0.18,color=COL[s],edgecolor='white',lw=1)
         for xx,v in zip(x,vals): ax.text(xx,v+0.02,f'{v:.0%}',ha='center',fontsize=4.8,color='#52514e')
-    ax.set_xticks(range(3)); ax.set_xticklabels(groups); ax.set_title(ttl,loc='left',fontsize=8)
+    ax.set_xticks(range(3)); ax.set_xticklabels([f'{g}\n(N={int(R[(R.group==g)].n.iloc[0])})' for g in groups]); ax.set_title(ttl,loc='left',fontsize=8)
     ax.set_ylim(0,1.12); ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1)); ax.grid(axis='y',color='#e6e5e0',lw=0.5)
-fig.legend([plt.Rectangle((0,0),1,1,fc=COL[s]) for s in SC],[NAME[s] for s in SC],ncol=4,frameon=False,fontsize=6.5,loc='upper center')
-fig.tight_layout(rect=(0,0,1,0.88)); fig.savefig(f'{out}/fig_threshold_probability.png',dpi=300); fig.savefig(f'{out}/fig_threshold_probability.pdf'); plt.close(fig)
+fig.legend([plt.Rectangle((0,0),1,1,fc=COL[s]) for s in SC],[NAME[s] for s in SC],ncol=2,frameon=False,fontsize=6.5,loc='upper center')
+fig.tight_layout(rect=(0,0,1,0.84)); fig.savefig(f'{out}/fig_threshold_probability.png',dpi=300); fig.savefig(f'{out}/fig_threshold_probability.pdf'); plt.close(fig)
 print('figures written')
