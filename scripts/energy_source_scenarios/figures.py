@@ -34,7 +34,7 @@ for i,s in enumerate(SC):
 for y,l in [(0.45,'0.45'),(4.0,'4.0')]:
     ax.axhline(y,color=THR,lw=0.8,ls=(0,(3,2)),zorder=1)
     ax.text(len(PAN)-0.5,y*1.04,f'{l}',color=THR,va='bottom',ha='right',fontsize=6.5)
-ax.set_xticks(range(len(PAN))); ax.set_xticklabels([c.replace(', ','\n') for c in PAN],fontsize=7)
+ax.set_xticks(range(len(PAN))); ax.set_xticklabels([c.replace(', ','\n')+f'\n(N={(T.panel==c).sum()})' for c in PAN],fontsize=7)
 ax.set_ylabel('Carbon intensity (kg CO$_2$e/kg H$_2$)')
 ax.set_yscale('log'); ax.set_yticks([0.1,0.2,0.5,1,2,5,10,20]); ax.set_yticklabels(['0.1','0.2','0.5','1','2','5','10','20'])
 ax.grid(axis='y',color='#e6e5e0',lw=0.6,zorder=0)
@@ -57,7 +57,7 @@ for ax,c in zip(axs.flat,PAN):
     for s,ef in [('renewable',EF_RENEW),('grid',EF_GRID),('diesel',EF_DIESEL)]:
         ax.plot(ef,g[s].mean(),'o',ms=5,color=COL[s],mec='white',mew=1,zorder=5)
     for y in (0.45,4.0): ax.axhline(y,color=THR,lw=0.7,ls=(0,(3,2)))
-    ax.set_title(c,fontsize=8,loc='left',color=INK)
+    ax.set_title(f'{c} (N={len(g)})',fontsize=8,loc='left',color=INK)
     ax.set_ylim(0,max(8,np.percentile(M,95,0).max()*1.05) if 'agr' not in c else None)
     ax.grid(color='#e6e5e0',lw=0.5)
 for ax in list(axs[1][:2])+[axs[0][2]]: ax.tick_params(labelbottom=True)
