@@ -39,7 +39,9 @@ for i,s in enumerate(SC):
         if not (LIN and m>YCAP): ax.plot(x,m,'o',ms=3.2,mfc='white',mec=INK,mew=0.8,zorder=5)
 for y,l in [(0.45,'0.45'),(4.0,'4.0')]:
     ax.axhline(y,color=THR,lw=0.8,ls=(0,(3,2)),zorder=1.5)
-    ax.text(0.5,y*1.04,f'{l}',color=THR,va='bottom',ha='center',fontsize=6.5)
+    ax.text(-0.72,y*1.04,f'{l}',color=THR,va='bottom',ha='left',fontsize=6.5)
+for b in np.arange(0.5,len(PAN)-1,1): ax.axvline(b,color='#c9c8c3',lw=0.7,zorder=1)
+ax.set_xlim(-0.75,len(PAN)-0.5)
 ax.set_xticks(range(len(PAN))); ax.set_xticklabels([c.replace(', ','\n')+f'\n(N={(T.panel==c).sum()})' for c in PAN],fontsize=7)
 for j,c in enumerate(PAN):
     tq=T[T.panel==c].tailgas_EF.quantile([.05,.5,.95]).values
@@ -49,7 +51,7 @@ if LIN:
     ax.set_ylim(0,6.9); ax.set_yticks(range(0,6,1))
     ax.axhline(YCAP,color=MUTED,lw=0.6,zorder=1)
 else: ax.set_yscale('log'); ax.set_ylim(top=60); ax.set_yticks([0.1,0.2,0.5,1,2,5,10,20]); ax.set_yticklabels(['0.1','0.2','0.5','1','2','5','10','20'])
-ax.grid(axis='y',color='#e6e5e0',lw=0.6,zorder=0)
+ax.grid(axis='y',color='#e6e5e0',lw=0.6); ax.set_axisbelow(True)
 h=[plt.Rectangle((0,0),1,1,fc=COL[s]) for s in SC]
 ax.legend(h,[NAME[s] for s in SC],ncol=2,frameon=False,loc='upper left',fontsize=7,bbox_to_anchor=(0,1.18))
 fig.text(0.99,0.01,'Box: 25th–75th percentile; line: 5th–95th; white bar: median; dot: mean. Dashed: 45V tiers.'+('\n▲ number: 95th percentile above axis (μ, med: mean and median when above axis).' if LIN else '')+' Tail-gas EF: CO$_2$ per kWh from burning tail gas onsite (median, 5th–95th).',ha='right',fontsize=6,color=MUTED)
