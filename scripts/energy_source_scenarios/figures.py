@@ -8,7 +8,7 @@ T=pd.read_csv(f'{out}/per_trial_ci_by_electricity_source.csv')
 plt.rcParams.update({'font.family':'DejaVu Sans','font.size':8,'axes.spines.top':False,'axes.spines.right':False,
                      'axes.edgecolor':'#52514e','axes.labelcolor':'#0b0b0b','xtick.color':'#52514e','ytick.color':'#52514e'})
 SC=['onsite','renewable','grid','diesel']
-NAME={'onsite':'Onsite tail-gas generation (base)','renewable':f'Renewable electricity ({EF_RENEW:g} g/kWh)',
+NAME={'onsite':'Onsite tail-gas to electricity','renewable':f'Renewable electricity ({EF_RENEW:g} g/kWh)',
       'grid':f'US average grid ({EF_GRID:.0f} g/kWh)','diesel':f'Diesel generator ({EF_DIESEL:.0f} g/kWh)'}
 COL={'onsite':'#2a78d6','grid':'#eb6834','renewable':'#1baf7a','diesel':'#eda100'}
 CFG=list(LABEL)
@@ -86,7 +86,7 @@ for ax in axs[:,0]: ax.set_ylabel('CI (kg CO$_2$e/kg H$_2$)')
 h=[plt.Line2D([],[],color=INK,lw=1.6),plt.Rectangle((0,0),1,1,fc='#898781',alpha=.3),plt.Line2D([],[],color=COL['onsite'],lw=1.4)]+\
   [plt.Line2D([],[],marker='o',ls='',color=COL[s],mec='white') for s in ['renewable','grid','diesel']]+\
   [plt.Line2D([],[],color=TG,lw=1.2,ls=(0,(4,2)))]
-fig.legend(h,['External electricity, mean','External, 5th–95th pct','Onsite tail gas (base), mean ±5–95% band','Renewable','US grid','Diesel generator','Tail-gas power EF, median (shaded 5th–95th)'],
+fig.legend(h,['External electricity, mean','External, 5th–95th pct','Onsite tail-gas to electricity, mean ±5–95% band','Renewable','US grid','Diesel generator','Tail-gas power EF, median (shaded 5th–95th)'],
            ncol=3,frameon=False,fontsize=6.5,loc='upper center',bbox_to_anchor=(0.5,1.0))
 fig.text(0.99,0.01,'Tail-gas power EF = CO$_2$ from burning PSA tail gas per kWh generated (40% efficiency), excluding burned H$_2$/imported NG.',ha='right',fontsize=5.5,color=MUTED)
 fig.tight_layout(rect=(0,0.02,1,0.9)); fig.savefig(f'{out}/fig_ci_vs_electricity_ef.png',dpi=300); fig.savefig(f'{out}/fig_ci_vs_electricity_ef.pdf'); plt.close(fig)
