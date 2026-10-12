@@ -45,7 +45,7 @@ ax.set_xlim(-0.75,len(PAN)-0.5)
 ax.set_xticks(range(len(PAN))); ax.set_xticklabels([c.replace(', ','\n')+f'\n(N={(T.panel==c).sum()})' for c in PAN],fontsize=7)
 for j,c in enumerate(PAN):
     tq=T[T.panel==c].tailgas_EF.quantile([.05,.5,.95]).values
-    ax.text(j,0.985,f'tail-gas EF {tq[1]:.0f}\n({tq[0]:.0f}–{tq[2]:.0f}) g/kWh',transform=ax.get_xaxis_transform(),ha='center',va='top',fontsize=6,color=TG)
+    ax.text(j,0.985,f'Tail-gas EF\n{tq[1]:.0f} ({tq[0]:.0f}–{tq[2]:.0f}) g/kWh',transform=ax.get_xaxis_transform(),ha='center',va='top',fontsize=6,color=TG)
 ax.set_ylabel('Carbon intensity (kg CO$_2$e/kg H$_2$)')
 if LIN:
     ax.set_ylim(0,10.6); ax.set_yticks(range(0,9,1))
