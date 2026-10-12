@@ -22,32 +22,36 @@ def panel(r):
 T['panel']=T.apply(panel,axis=1)
 PAN=['H2-rich, reinject surplus','H2-rich, burn all tail gas','CH4-bearing','Acid, dehydration+PSA','Acid, amine AGR']
 fig,ax=plt.subplots(figsize=(7.2,3.4))
-w=0.19
+w=0.19; LIN=os.environ.get('LINEAR')=='1'; YCAP=8.0
 for i,s in enumerate(SC):
     for j,c in enumerate(PAN):
         v=T[T.panel==c][s]; x=j+(i-1.5)*(w+0.02)
         lo,hi,m,med=v.quantile(.05),v.quantile(.95),v.mean(),v.median()
         q1,q3=v.quantile(.25),v.quantile(.75)
-        ax.plot([x,x],[lo,hi],color=COL[s],lw=1.2,solid_capstyle='round',zorder=2)
+        ax.plot([x,x],[lo,min(hi,YCAP) if LIN else hi],color=COL[s],lw=1.2,solid_capstyle='round',zorder=2)
+        if LIN and hi>YCAP:
+            ax.plot(x,YCAP,marker='^',ms=3.5,color=COL[s],zorder=2,clip_on=False)
+            ax.text(x,YCAP+0.25,f'{hi:.1f}',ha='center',va='bottom',fontsize=5.5,color=INK)
         ax.add_patch(plt.Rectangle((x-w/2,q1),w,q3-q1,facecolor=COL[s],edgecolor='white',lw=(0 if os.environ.get('LINEAR')=='1' else 1),zorder=3))
         ax.plot([x-w/2,x+w/2],[med,med],color='white',lw=1.2,zorder=4)
         ax.plot(x,m,'o',ms=3.2,mfc='white',mec=INK,mew=0.8,zorder=5)
 for y,l in [(0.45,'0.45'),(4.0,'4.0')]:
-    ax.axhline(y,color=THR,lw=0.8,ls=(0,(3,2)),zorder=1)
+    ax.axhline(y,color=THR,lw=0.8,ls=(0,(3,2)),zorder=1.5)
     ax.text(0.5,y*1.04,f'{l}',color=THR,va='bottom',ha='center',fontsize=6.5)
 ax.set_xticks(range(len(PAN))); ax.set_xticklabels([c.replace(', ','\n')+f'\n(N={(T.panel==c).sum()})' for c in PAN],fontsize=7)
 for j,c in enumerate(PAN):
     tq=T[T.panel==c].tailgas_EF.quantile([.05,.5,.95]).values
     ax.text(j,0.985,f'tail-gas EF {tq[1]:.0f}\n({tq[0]:.0f}–{tq[2]:.0f}) g/kWh',transform=ax.get_xaxis_transform(),ha='center',va='top',fontsize=6,color=TG)
 ax.set_ylabel('Carbon intensity (kg CO$_2$e/kg H$_2$)')
-LIN=os.environ.get('LINEAR')=='1'
-if LIN: ax.set_ylim(0,19); ax.set_yticks(range(0,17,2))
+if LIN:
+    ax.set_ylim(0,10.6); ax.set_yticks(range(0,9,1))
+    ax.axhline(YCAP,color=MUTED,lw=0.6,zorder=1)
 else: ax.set_yscale('log'); ax.set_ylim(top=60); ax.set_yticks([0.1,0.2,0.5,1,2,5,10,20]); ax.set_yticklabels(['0.1','0.2','0.5','1','2','5','10','20'])
 ax.grid(axis='y',color='#e6e5e0',lw=0.6,zorder=0)
 h=[plt.Rectangle((0,0),1,1,fc=COL[s]) for s in SC]
 ax.legend(h,[NAME[s] for s in SC],ncol=2,frameon=False,loc='upper left',fontsize=7,bbox_to_anchor=(0,1.18))
-fig.text(0.99,0.01,'Box: 25th–75th percentile; line: 5th–95th; white bar: median; dot: mean. Dashed: 45V tiers. Tail-gas EF: CO$_2$ per kWh from burning tail gas onsite (median, 5th–95th).',ha='right',fontsize=6,color=MUTED)
-fig.tight_layout(rect=(0,0.02,1,1)); sfx='_linear' if LIN else ''; fig.savefig(f'{out}/fig_energy_source_ci_by_config{sfx}.png',dpi=300); fig.savefig(f'{out}/fig_energy_source_ci_by_config{sfx}.pdf'); plt.close(fig)
+fig.text(0.99,0.01,'Box: 25th–75th percentile; line: 5th–95th; white bar: median; dot: mean. Dashed: 45V tiers.'+('\n▲ number: 95th pct above axis.' if LIN else '')+' Tail-gas EF: CO$_2$ per kWh from burning tail gas onsite (median, 5th–95th).',ha='right',fontsize=6,color=MUTED)
+fig.tight_layout(rect=(0,0.045 if LIN else 0.02,1,1)); sfx='_linear' if LIN else ''; fig.savefig(f'{out}/fig_energy_source_ci_by_config{sfx}.png',dpi=300); fig.savefig(f'{out}/fig_energy_source_ci_by_config{sfx}.pdf'); plt.close(fig)
 
 # ---- Fig B: CI vs electricity emission factor (mean and 5-95% band), by configuration
 EF=np.linspace(0,1000,101)
