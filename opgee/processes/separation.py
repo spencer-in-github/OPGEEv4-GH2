@@ -95,7 +95,7 @@ class Separation(Process):
         # mass rate
         input = self.find_input_stream("oil")
 
-        loss_rate = field.component_fugitive_table[self.name]
+        loss_rate = field.separation_loss_rate()
         gas_fugitives = self.set_gas_fugitives(input, loss_rate)
 
         gas_after = self.find_output_stream("gas for partition")
@@ -136,7 +136,7 @@ class Separation(Process):
         gas_after, oil_after, water_after = self.get_output_streams(field)
         output = combine_streams([oil_after, gas_after, water_after])
 
-        loss_rate = field.component_fugitive_table[self.name]
+        loss_rate = field.separation_loss_rate()
         loss_rate = (1 / (1 - loss_rate)).to("frac")
         output.multiply_flow_rates(loss_rate)
 
