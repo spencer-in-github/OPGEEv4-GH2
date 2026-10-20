@@ -72,7 +72,7 @@ fig.tight_layout(rect=(0,0.045 if LIN else 0.02,1,1)); sfx='_linear' if LIN else
 EF=np.linspace(0,1000,101)
 fig,axs=plt.subplots(2,3,figsize=(7.2,4.6))
 if len(PAN)<6: axs.flat[-1].axis('off')
-for ax,c in zip(axs.flat,PAN):
+for ax,c in zip(axs.T.flat if len(PAN)==6 else axs.flat,PAN):
     g=T[T.panel==c]
     tq=g.tailgas_EF.quantile([.05,.5,.95]).values
     xmax=max(1050,tq[2]*1.08); EF=np.linspace(0,xmax,121)
