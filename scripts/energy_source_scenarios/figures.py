@@ -17,12 +17,23 @@ INK='#0b0b0b'; TG='#8a4fbf'; MUTED='#898781'; THR='#e34948'
 # ---- Fig A: CI distribution by configuration and electricity source (H2-rich split by tail-gas disposal)
 def panel(r):
     if r.regime=='H2-rich': return 'H2-rich, '+('reinject surplus' if r.tailgas_disposal=='reinject surplus' else 'burn all tail gas')
-    if r.regime=='CH4-bearing': return 'CH4-bearing'
+    if r.regime=='CH4-bearing': return 'CH4-bearing'+(', reinject surplus' if CH4B else '')
     return LABEL[r.config]
+# Optional CH4 burn-all panel (per_trial_ch4_three_options.csv from burnall_ch4.py): all tail gas is combusted
+# whatever powers the site, so imported power adds kWh_per_kg x EF on top of the onsite burn-all CI.
+CH4B=os.environ.get('CH4_BURNALL')
 T['panel']=T.apply(panel,axis=1)
 PAN=['H2-rich, reinject surplus','H2-rich, burn all tail gas','CH4-bearing','Acid, dehydration+PSA','Acid, amine AGR']
-fig,ax=plt.subplots(figsize=(7.2,3.4))
-w=0.19; LIN=os.environ.get('LINEAR')=='1'; YCAP=8.0
+if CH4B:
+    B=pd.read_csv(CH4B)[['config','trial','burn_all']]
+    c=T[T.regime=='CH4-bearing'].merge(B,on=['config','trial'])
+    c['onsite']=c.ext_noelec=c.burn_all
+    for s,ef in [('renewable',EF_RENEW),('grid',EF_GRID),('diesel',EF_DIESEL)]: c[s]=c.burn_all+c.kWh_per_kg*ef/1000
+    c['panel']='CH4-bearing, burn all tail gas'; c['tailgas_disposal']='burn all'; c['breakeven_EF']=0.0
+    T=pd.concat([T,c.drop(columns='burn_all')],ignore_index=True)
+    PAN=['H2-rich, reinject surplus','H2-rich, burn all tail gas','CH4-bearing, reinject surplus','CH4-bearing, burn all tail gas','Acid, dehydration+PSA','Acid, amine AGR']
+fig,ax=plt.subplots(figsize=(7.2 if len(PAN)<6 else 8.0,3.4))
+w=0.19 if len(PAN)<6 else 0.18; LIN=os.environ.get('LINEAR')=='1'; YCAP=8.0
 for i,s in enumerate(SC):
     for j,c in enumerate(PAN):
         v=T[T.panel==c][s]; x=j+(i-1.5)*(w+0.02)
@@ -60,7 +71,7 @@ fig.tight_layout(rect=(0,0.045 if LIN else 0.02,1,1)); sfx='_linear' if LIN else
 # ---- Fig B: CI vs electricity emission factor (mean and 5-95% band), by configuration
 EF=np.linspace(0,1000,101)
 fig,axs=plt.subplots(2,3,figsize=(7.2,4.6))
-axs.flat[-1].axis('off')
+if len(PAN)<6: axs.flat[-1].axis('off')
 for ax,c in zip(axs.flat,PAN):
     g=T[T.panel==c]
     tq=g.tailgas_EF.quantile([.05,.5,.95]).values
@@ -77,11 +88,12 @@ for ax,c in zip(axs.flat,PAN):
     for s,ef in [('renewable',EF_RENEW),('grid',EF_GRID),('diesel',EF_DIESEL)]:
         ax.plot(ef,g[s].mean(),'o',ms=5,color=COL[s],mec='white',mew=1,zorder=5)
     for y in (0.45,4.0): ax.axhline(y,color=THR,lw=0.7,ls=(0,(3,2)))
-    ax.set_title(f'{c} (N={len(g)})',fontsize=8,loc='left',color=INK)
+    ax.set_title(f"{c.replace('-bearing,',',')} (N={len(g)})",fontsize=8,loc='left',color=INK)
     ax.set_ylim(0,max(8,np.percentile(M,95,0).max()*1.05) if 'agr' not in c else None)
     ax.grid(color='#e6e5e0',lw=0.5)
-for ax in list(axs[1][:2])+[axs[0][2]]: ax.tick_params(labelbottom=True)
-for ax in list(axs[1][:2])+[axs[0][2]]: ax.set_xlabel('Electricity EF (g CO$_2$e/kWh)')
+XL=list(axs[1]) if len(PAN)==6 else list(axs[1][:2])+[axs[0][2]]
+for ax in XL: ax.tick_params(labelbottom=True)
+for ax in XL: ax.set_xlabel('Electricity EF (g CO$_2$e/kWh)')
 for ax in axs[:,0]: ax.set_ylabel('CI (kg CO$_2$e/kg H$_2$)')
 h=[plt.Line2D([],[],color=INK,lw=1.6),plt.Rectangle((0,0),1,1,fc='#898781',alpha=.3),plt.Line2D([],[],color=COL['onsite'],lw=1.4)]+\
   [plt.Line2D([],[],marker='o',ls='',color=COL[s],mec='white') for s in ['renewable','grid','diesel']]+\
