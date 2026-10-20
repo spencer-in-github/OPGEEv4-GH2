@@ -78,6 +78,24 @@
       <AttrDef name="PSA_waste_gas_T" unit="degF" type="float">32</AttrDef>
       <AttrDef name="slip_rate" type="float" desc="Slip rate of pure H2 to waste gas">0.10</AttrDef>
       <AttrDef name = "onsite_generation_waste_gas_reinjection" type = "binary" desc ="1 for reinjection for waste gas after onsite electricity generation; 0 for vent">1</AttrDef>
+      <!-- Electricity supply scenarios (see OnsiteElectricityGeneration). Emission factors in g CO2e per kWh delivered.
+           Sources and derivations are documented in energy_source_emission_factors.xlsx. Defaults:
+           grid: US average, EPA eGRID2023 total output CO2e rate (770.9 lb/MWh) adjusted for the 4.2% US grid
+                 gross loss rate = 365 g/kWh (combustion only; OPGEE's GREET1_2016 life-cycle value is 549 g/kWh).
+           renewable: midpoint of IPCC AR5 WGIII Annex III life-cycle medians for onshore wind (11) and
+                 utility PV (48) = 29.5 g/kWh.
+           diesel_generator: genset at 35% LHV efficiency (consistent with OPGEE's diesel engine curve);
+                 combustion EF from process-specific-EF.csv plus diesel upstream EF from upstream-CI.csv. -->
+      <AttrDef name="electricity_source" type="str" options="electricity_source"
+               desc="Source of the electricity used on site">onsite_waste_gas</AttrDef>
+      <AttrDef name="grid_electricity_EF" unit="g/kWh" type="float"
+               desc="GHG intensity of grid electricity delivered (g CO2e/kWh)">365</AttrDef>
+      <AttrDef name="renewable_electricity_EF" unit="g/kWh" type="float"
+               desc="Life-cycle GHG intensity of renewable electricity (g CO2e/kWh)">29.5</AttrDef>
+      <AttrDef name="diesel_generator_efficiency" type="float"
+               desc="Diesel generator fuel-to-electricity efficiency (LHV basis)">0.35</AttrDef>
+      <AttrDef name="drilling_fracturing_multiplier" type="float"
+               desc="Multiplier on drilling/fracturing diesel for repeated fracturing over field life (1 = no repeat fracturing)">6</AttrDef>
       <AttrDef name="downhole_pump" type="binary" desc="Downhole pump">1</AttrDef>
       <AttrDef name="water_reinjection" type="binary" desc="Water reinjection">1</AttrDef>
       <AttrDef name="natural_gas_reinjection" type="binary" desc="Natural gas reinjection">1</AttrDef>
@@ -213,6 +231,13 @@
       </Options>
 
         <AttrDef name="waste_gas_treatment" desc="what for waste gas treatment" type="str">vent</AttrDef>
+      <Options name="electricity_source" default="onsite_waste_gas">
+        <Option>onsite_waste_gas</Option>
+        <Option>grid</Option>
+        <Option>renewable</Option>
+        <Option>diesel_generator</Option>
+      </Options>
+
       <Options name="waste_gas_treatment" default="vent">
         <Option>vent</Option>
         <Option>flare</Option>
