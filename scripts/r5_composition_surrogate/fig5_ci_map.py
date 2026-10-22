@@ -1,5 +1,5 @@
 """Companion to Fig. 5: cells coloured by median regulatory CI with onsite tail-gas power (stepped bins),
-with each power source's 0.45 (solid) and 4.0 (dashed) contours. A source's contour at threshold t is where its
+with each power source's 0.45 (dotted) and 4.0 (solid) contours. A source's contour at threshold t is where its
 kernel-smoothed P(CI <= t) = 0.5, i.e. where its local median CI equals t (same boundaries as Fig. 5).
 usage: fig5_ci_map.py PER_TRIAL_CSV OUTPREFIX"""
 import sys, os
@@ -31,9 +31,9 @@ for j, m in enumerate(MAPS):
                 rows.append(dict(map='Hydrogen-rich, ' + bl.replace('\n', ' '), h2_lo=a0, y_lo=b, n=int(k.sum()),
                                  **{f'median_{p}': np.median(s[f'{p}_reg'].values[k]) for p, _, _ in PW}))
             for p, lab, c in PW:
-                for t, ls in [(0.45, '-'), (4.0, '--')]:
+                for t, ls in [(0.45, (0, (0.1, 2.0))), (4.0, '-')]:
                     xs, _ = crossings_1d(x[inb], (s[f'{p}_reg'].values[inb] <= t).astype(float), gx, m['hx'])
-                    for xc in xs: ax.plot([xc, xc], [b + 0.04, b + 0.96], color=c, lw=1.4, ls=ls, zorder=5)
+                    for xc in xs: ax.plot([xc, xc], [b + 0.04, b + 0.96], color=c, lw=1.9 if t < 1 else 1.4, ls=ls, dash_capstyle='round', zorder=5)
         fate_axes(ax); fate_fields(ax); ax.set_xlim(xb[0], xb[-1]); ax.set_xlabel('Hydrogen (mol%)', fontsize=7.5)
         ax.set_ylabel(m['ylab'], fontsize=7, labelpad=1); ax.tick_params(labelsize=6)
         ax.set_title(f"a  {m['short']}", fontsize=7.2, fontweight='bold', loc='left', pad=3)
@@ -49,10 +49,10 @@ for j, m in enumerate(MAPS):
                              **{f'median_{p}': np.median(s[f'{p}_reg'].values[k]) for p, _, _ in PW}))
     gx = np.linspace(xb[0], xb[-1], 201); gy = np.linspace(yb[0], yb[-1], 121)
     for p, lab, c in PW:
-        for t, ls in [(0.45, '-'), (4.0, '--')]:
+        for t, ls in [(0.45, (0, (0.1, 2.0))), (4.0, '-')]:
             P = smooth(x, y, (s[f'{p}_reg'].values <= t).astype(float), gx, gy, m['hx'], m['hy'])
             if np.nanmin(P) < .5 < np.nanmax(P):
-                ax.contour(gx, gy, P, levels=[.5], colors=[c], linewidths=1.3, linestyles=ls, zorder=4)
+                cs = ax.contour(gx, gy, P, levels=[.5], colors=[c], linewidths=1.9 if t < 1 else 1.3, linestyles=[ls], zorder=4); cs.set_capstyle('round')
     hatch_above_100(ax, m); fields(ax, m)
     ax.set_xlim(xb[0], xb[-1]); ax.set_ylim(yb[0], yb[-1]); ax.set_xlabel('Hydrogen (mol%)', fontsize=7.5)
     ax.set_ylabel(m['ylab'], fontsize=7, labelpad=1); ax.tick_params(labelsize=6)
@@ -62,7 +62,7 @@ cax = fig.add_axes([0.08, 0.215, 0.36, 0.025])
 cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation='horizontal', ticks=EDGES[1:-1])
 cb.ax.set_xticklabels(['0.45', '1', '2', '4', '6', '10'], fontsize=6.5)
 cb.set_label('Median regulatory CI, onsite tail-gas power (kgCO$_2$eq/kgH$_2$)', fontsize=7)
-h = [Line2D([], [], color=c, lw=1.5) for _, _, c in PW] + [Line2D([], [], color='#555', lw=1.3, ls=ls) for ls in ['-', '--']]
+h = [Line2D([], [], color=c, lw=1.5) for _, _, c in PW] + [Line2D([], [], color='#555', lw=lw, ls=ls, dash_capstyle='round') for ls, lw in [((0, (0.1, 2.0)), 1.9), ('-', 1.3)]]
 fig.legend(h, [l for _, l, _ in PW] + ['CI = 0.45', 'CI = 4.0'], fontsize=6.5, ncol=3, loc='lower right',
            bbox_to_anchor=(0.99, 0.1), frameon=False, title='Median CI contour by power source', title_fontsize=7)
 fig.text(0.01, 0.005, 'Regulatory CI (no H$_2$ leakage). A missing line means that source stays on one side of the value everywhere. Hatched: above 100 mol%.\n'
