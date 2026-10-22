@@ -66,15 +66,18 @@ def crossings_1d(x, ok, gx, hx):
 
 
 def fate_axes(ax):
-    ax.set_ylim(0, 2); ax.set_yticks([0.5, 1.5]); ax.set_yticklabels([l for _, l in BANDS], fontsize=6)
-    ax.axhline(1, color='white', lw=2.5, zorder=3)
+    # bands sit at 0-2; the strip below (-0.5 to 0) holds field H2 markers, independent of tail-gas fate
+    ax.set_ylim(-0.5, 2); ax.set_yticks([0.5, 1.5]); ax.set_yticklabels([l for _, l in BANDS], fontsize=6)
+    ax.axhline(1, color='white', lw=2.5, zorder=3); ax.axhline(0, color='#888', lw=0.6, zorder=3)
 
 
 def fate_fields(ax):
-    y = 0.07
-    ax.annotate('', (50, y), (92, y), arrowprops=dict(arrowstyle='|-|,widthA=0.25,widthB=0.25', lw=1.0, color='#222'), zorder=6)
-    ax.text(71, y, 'Kansas', fontsize=5.5, ha='center', va='bottom', zorder=6,
-            bbox=dict(boxstyle='round,pad=0.1', fc='white', ec='none', alpha=0.85))
-    ax.plot(98, y, marker='*', ms=8, mfc='#ffd166', mec='#222', mew=0.8, zorder=6, clip_on=False)
-    ax.text(97, y + 0.12, 'Bourakébougou', fontsize=5.3, ha='right', va='bottom', zorder=6,
-            bbox=dict(boxstyle='round,pad=0.1', fc='white', ec='none', alpha=0.85))
+    y = -0.25
+    ax.set_yticks([y, 0.5, 1.5]); ax.set_yticklabels(['known\nfields'] + [l for _, l in BANDS], fontsize=6)
+    yk, yb = y + 0.12, y - 0.12
+    ax.annotate('', (50, yk), (92, yk), arrowprops=dict(arrowstyle='|-|,widthA=0.25,widthB=0.25', lw=1.0, color='#222'), zorder=6)
+    ax.text(71, yk, 'Kansas', fontsize=5.5, ha='center', va='center', zorder=6,
+            bbox=dict(boxstyle='round,pad=0.1', fc='white', ec='none', alpha=0.95))
+    ax.plot(98, yb, marker='*', ms=8, mfc='#ffd166', mec='#222', mew=0.8, zorder=6, clip_on=False)
+    ax.text(95.8, yb, 'Bourakébougou', fontsize=5.3, ha='right', va='center', zorder=7,
+            bbox=dict(boxstyle='round,pad=0.1', fc='white', ec='none', alpha=0.95))
