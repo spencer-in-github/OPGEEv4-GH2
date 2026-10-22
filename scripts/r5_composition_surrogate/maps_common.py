@@ -6,7 +6,7 @@ MAPS = [
     dict(title='Hydrogen-rich (reinject surplus)', short='Hydrogen-rich', sel=lambda d: d[(d.regime == 'H2-rich') & (d.onsite_generation_waste_gas_reinjection == 1)],
          ycol=SUC, ylab='PSA feed pressure (psia)', xb=np.arange(50, 100.1, 5), yb=np.linspace(64.7, 500, 10),
          hx=4.0, hy=50.0, top=None, fmt='%d'),
-    dict(title='Methane-bearing', short='Methane-bearing', sel=lambda d: d[d.regime == 'CH4-bearing'], ycol='gas_comp_C1', ylab='Methane (mol%)',
+    dict(title='Methane-bearing', short='Methane-bearing', sel=lambda d: d[d.regime == 'CH4-bearing'], ycol='gas_comp_C1', ylab='CH$_4$ (mol%)',
          xb=np.arange(50, 95.1, 5), yb=np.arange(2, 20.1, 2), hx=4.0, hy=2.0, top=98.0, fmt='%g'),
     dict(title='Acid, dehydration–PSA', short='Acid, dehyd.–PSA', sel=lambda d: d[d.config == 'acid_dehyd_withGWP'], ycol='gas_comp_CO2', ylab='CO$_2$ (mol%)',
          xb=np.arange(50, 95.1, 5), yb=np.arange(0, 20.1, 2), hx=4.0, hy=2.0, top=98.9, fmt='%g'),

@@ -49,7 +49,7 @@ for j, m in enumerate(MAPS):
                     ax.text(50.8, b + 0.94, note, fontsize=4.4, va='top', ha='left', zorder=7,
                             bbox=dict(boxstyle='round,pad=0.15', fc='white', ec='#bbb', lw=0.4, alpha=0.92))
             fate_axes(ax); fate_fields(ax); ax.set_xlim(xb[0], xb[-1])
-            ax.set_xlabel('Hydrogen (mol%)' if i == 1 else '', fontsize=7.5)
+            ax.set_xlabel('H$_2$ (mol%)' if i == 1 else '', fontsize=7.5)
             if i == 0: ax.set_xticklabels([])
             ax.set_ylabel(f'{tl}\n\n' + m['ylab'], fontsize=7, labelpad=1); ax.tick_params(labelsize=6)
             L = 'abcdefgh'[i * 4 + j]
@@ -88,7 +88,7 @@ for j, m in enumerate(MAPS):
             ax.text(0.02, 0.98, note, transform=ax.transAxes, fontsize=4.6, va='top', ha='left', zorder=7,
                     bbox=dict(boxstyle='round,pad=0.2', fc='white', ec='#bbb', lw=0.5, alpha=0.92))
         ax.set_xlim(xb[0], xb[-1]); ax.set_ylim(yb[0], yb[-1])
-        ax.set_xlabel('Hydrogen (mol%)' if i == 1 else '', fontsize=7.5)
+        ax.set_xlabel('H$_2$ (mol%)' if i == 1 else '', fontsize=7.5)
         if i == 0: ax.set_xticklabels([])
         ax.set_ylabel((f'{tl}\n\n' if j == 0 else '') + m['ylab'], fontsize=7, labelpad=1)
         ax.tick_params(labelsize=6); ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter(m['fmt']))

@@ -34,7 +34,7 @@ for j, m in enumerate(MAPS):
                 for t, ls in [(0.45, (0, (0.1, 2.0))), (4.0, '-')]:
                     xs, _ = crossings_1d(x[inb], (s[f'{p}_reg'].values[inb] <= t).astype(float), gx, m['hx'])
                     for xc in xs: ax.plot([xc, xc], [b + 0.04, b + 0.96], color=c, lw=1.9 if t < 1 else 1.4, ls=ls, dash_capstyle='round', zorder=5)
-        fate_axes(ax); fate_fields(ax); ax.set_xlim(xb[0], xb[-1]); ax.set_xlabel('Hydrogen (mol%)', fontsize=7.5)
+        fate_axes(ax); fate_fields(ax); ax.set_xlim(xb[0], xb[-1]); ax.set_xlabel('H$_2$ (mol%)', fontsize=7.5)
         ax.set_ylabel(m['ylab'], fontsize=7, labelpad=1); ax.tick_params(labelsize=6)
         ax.set_title(f"a  {m['short']}", fontsize=7.2, fontweight='bold', loc='left', pad=3)
         continue
@@ -68,7 +68,7 @@ for j, m in enumerate(MAPS):
             if np.nanmin(P) < .5 < np.nanmax(P):
                 cs = ax.contour(gx, gy, P, levels=[.5], colors=[c], linewidths=1.9 if t < 1 else 1.3, linestyles=[ls], zorder=4); cs.set_capstyle('round')
     hatch_above_100(ax, m); fields(ax, m)
-    ax.set_xlim(xb[0], xb[-1]); ax.set_ylim(yb[0], yb[-1]); ax.set_xlabel('Hydrogen (mol%)', fontsize=7.5)
+    ax.set_xlim(xb[0], xb[-1]); ax.set_ylim(yb[0], yb[-1]); ax.set_xlabel('H$_2$ (mol%)', fontsize=7.5)
     ax.set_ylabel(m['ylab'], fontsize=7, labelpad=1); ax.tick_params(labelsize=6)
     ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter(m['fmt']))
     ax.set_title(f"{'abcd'[j]}  {m['short']}", fontsize=7.2, fontweight='bold', loc='left', pad=3)
