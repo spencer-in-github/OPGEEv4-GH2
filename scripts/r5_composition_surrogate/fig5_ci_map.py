@@ -13,10 +13,10 @@ from maps_common import MAPS, smooth, hatch_above_100, fields, FATE, BANDS, fate
 if not os.environ.get('ALT_PSA'): MAPS = [FATE] + MAPS[1:]
 d = pd.read_csv(sys.argv[1]).dropna(subset=['onsite_reg', 'grid_reg']); OUT = sys.argv[2]
 EDGES = [0, 0.45, 1, 2, 4, 6, 10, 100]
-cmap = ListedColormap(['#cde2fb', '#a0c4f3', '#6aa6ea', '#3987e5', '#2766c0', '#1c4f98', '#0d366b'])
+cmap = ListedColormap(['#1a7f37', '#78c679', '#c2e699', '#fee391', '#fe9929', '#b35806', '#6b3304'])  # dark green -> brown
 norm = BoundaryNorm(EDGES, cmap.N)
-PW = [('onsite', 'Onsite tail gas', '#111111'), ('renewable', 'Renewable', '#1a9850'),
-      ('grid', 'Grid (US avg)', '#d95f02'), ('diesel', 'Diesel', '#b5179e')]
+PW = [('onsite', 'Onsite tail gas', '#000000'), ('renewable', 'Renewable', '#1f5fbf'),
+      ('grid', 'Grid (US avg)', '#7b2cbf'), ('diesel', 'Diesel', '#6e6e6e')]
 fig, axes = plt.subplots(1, 4, figsize=(7.2, 3.0))
 rows = []
 for j, m in enumerate(MAPS):
