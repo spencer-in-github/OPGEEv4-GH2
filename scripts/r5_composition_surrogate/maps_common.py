@@ -43,3 +43,38 @@ def fields(ax, m):
         ax.plot(98, y, marker='*', ms=9, mfc='#ffd166', mec='#222', mew=0.8, zorder=6, clip_on=False)
         ax.text(97, y + 0.05 * (m['yb'][-1] - m['yb'][0]), 'Bourakébougou', fontsize=5.3, ha='right', va='bottom', zorder=6,
                 bbox=dict(boxstyle='round,pad=0.1', fc='white', ec='none', alpha=0.85))
+
+
+# Hydrogen-rich column with tail-gas fate as the second axis (two bands): 0 = burn surplus, 1 = reinject surplus
+FATE = dict(title='Hydrogen-rich', short='Hydrogen-rich', kind='fate', sel=lambda d: d[d.regime == 'H2-rich'],
+            xb=np.arange(50, 100.1, 5), hx=4.0, ylab='Surplus tail gas', fmt='%g')
+BANDS = [(0, 'burn\nsurplus'), (1, 'reinject\nsurplus')]
+
+
+def fate_band(s):
+    return s.onsite_generation_waste_gas_reinjection.fillna(1).astype(int).values
+
+
+def crossings_1d(x, ok, gx, hx):
+    """H2 values where the kernel-smoothed fraction crosses 0.5, and the smoothed curve (NaN where weight < 1 trial)."""
+    w = np.exp(-0.5 * ((gx[:, None] - x) / hx) ** 2); ws = w.sum(1)
+    P = np.where(ws > 1.0, (w * ok).sum(1) / np.where(ws > 0, ws, np.nan), np.nan)
+    good = ~np.isnan(P[:-1]) & ~np.isnan(P[1:])
+    idx = np.where(good & ((P[:-1] - .5) * (P[1:] - .5) < 0))[0]
+    xs = [gx[i] + (0.5 - P[i]) * (gx[i + 1] - gx[i]) / (P[i + 1] - P[i]) for i in idx]
+    return xs, P
+
+
+def fate_axes(ax):
+    ax.set_ylim(0, 2); ax.set_yticks([0.5, 1.5]); ax.set_yticklabels([l for _, l in BANDS], fontsize=6)
+    ax.axhline(1, color='white', lw=2.5, zorder=3)
+
+
+def fate_fields(ax):
+    y = 0.07
+    ax.annotate('', (50, y), (92, y), arrowprops=dict(arrowstyle='|-|,widthA=0.25,widthB=0.25', lw=1.0, color='#222'), zorder=6)
+    ax.text(71, y, 'Kansas', fontsize=5.5, ha='center', va='bottom', zorder=6,
+            bbox=dict(boxstyle='round,pad=0.1', fc='white', ec='none', alpha=0.85))
+    ax.plot(98, y, marker='*', ms=8, mfc='#ffd166', mec='#222', mew=0.8, zorder=6, clip_on=False)
+    ax.text(97, y + 0.12, 'Bourakébougou', fontsize=5.3, ha='right', va='bottom', zorder=6,
+            bbox=dict(boxstyle='round,pad=0.1', fc='white', ec='none', alpha=0.85))

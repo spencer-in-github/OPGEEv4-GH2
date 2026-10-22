@@ -9,7 +9,8 @@ from matplotlib.colors import ListedColormap, BoundaryNorm
 from matplotlib.patches import Rectangle
 from matplotlib.lines import Line2D
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from maps_common import MAPS, smooth, hatch_above_100, fields
+from maps_common import MAPS, smooth, hatch_above_100, fields, FATE, BANDS, fate_band, crossings_1d, fate_axes, fate_fields
+if not os.environ.get('ALT_PSA'): MAPS = [FATE] + MAPS[1:]
 d = pd.read_csv(sys.argv[1]).dropna(subset=['onsite_reg', 'grid_reg']); OUT = sys.argv[2]
 EDGES = [0, 0.45, 1, 2, 4, 6, 10, 100]
 cmap = ListedColormap(['#cde2fb', '#a0c4f3', '#6aa6ea', '#3987e5', '#2766c0', '#1c4f98', '#0d366b'])
@@ -19,6 +20,24 @@ PW = [('onsite', 'Onsite tail gas', '#111111'), ('renewable', 'Renewable', '#1a9
 fig, axes = plt.subplots(1, 4, figsize=(7.2, 3.0))
 rows = []
 for j, m in enumerate(MAPS):
+    if m.get('kind') == 'fate':
+        ax = axes[j]; s = m['sel'](d); x = s.gas_comp_H2.values; band = fate_band(s); xb = m['xb']; gx = np.linspace(xb[0], xb[-1], 401)
+        for b, bl in BANDS:
+            inb = band == b
+            for a0, a1 in zip(xb[:-1], xb[1:]):
+                k = inb & (x >= a0) & (x < a1)
+                if not k.any(): continue
+                ax.add_patch(Rectangle((a0, b), a1 - a0, 1, facecolor=cmap(norm(np.median(s.onsite_reg.values[k]))), edgecolor='white', lw=0.4))
+                rows.append(dict(map='Hydrogen-rich, ' + bl.replace('\n', ' '), h2_lo=a0, y_lo=b, n=int(k.sum()),
+                                 **{f'median_{p}': np.median(s[f'{p}_reg'].values[k]) for p, _, _ in PW}))
+            for p, lab, c in PW:
+                for t, ls in [(0.45, '-'), (4.0, '--')]:
+                    xs, _ = crossings_1d(x[inb], (s[f'{p}_reg'].values[inb] <= t).astype(float), gx, m['hx'])
+                    for xc in xs: ax.plot([xc, xc], [b + 0.04, b + 0.96], color=c, lw=1.4, ls=ls, zorder=5)
+        fate_axes(ax); fate_fields(ax); ax.set_xlim(xb[0], xb[-1]); ax.set_xlabel('Hydrogen (mol%)', fontsize=7.5)
+        ax.set_ylabel(m['ylab'], fontsize=7, labelpad=1); ax.tick_params(labelsize=6)
+        ax.set_title(f"a  {m['short']}", fontsize=7.2, fontweight='bold', loc='left', pad=3)
+        continue
     ax = axes[j]; s = m['sel'](d); x, y = s.gas_comp_H2.values, s[m['ycol']].values; xb, yb = m['xb'], m['yb']
     for a0, a1 in zip(xb[:-1], xb[1:]):
         for b0, b1 in zip(yb[:-1], yb[1:]):
@@ -47,8 +66,9 @@ h = [Line2D([], [], color=c, lw=1.5) for _, _, c in PW] + [Line2D([], [], color=
 fig.legend(h, [l for _, l, _ in PW] + ['CI = 0.45', 'CI = 4.0'], fontsize=6.5, ncol=3, loc='lower right',
            bbox_to_anchor=(0.99, 0.1), frameon=False, title='Median CI contour by power source', title_fontsize=7)
 fig.text(0.01, 0.005, 'Regulatory CI (no H$_2$ leakage). A missing line means that source stays on one side of the value everywhere. Hatched: above 100 mol%.\n'
-         'Hydrogen-rich: trials that reinject surplus tail gas (burning it never meets 0.45); y-axis is PSA feed pressure, the next continuous driver after H$_2$.',
+         + ('Hydrogen-rich: trials that reinject surplus tail gas (burning it never meets 0.45); y-axis is PSA feed pressure, the next continuous driver after H$_2$.'
+          if os.environ.get('ALT_PSA') else 'Hydrogen-rich: bands by fate of surplus PSA tail gas; vertical ticks mark where each source\'s median CI crosses 0.45 or 4.0.'),
          fontsize=5.4, color='#555')
-plt.subplots_adjust(left=0.06, right=0.99, top=0.9, bottom=0.44, wspace=0.42)
+plt.subplots_adjust(left=0.085, right=0.99, top=0.9, bottom=0.44, wspace=0.42)
 plt.savefig(OUT + '.png', dpi=300); plt.savefig(OUT + '.pdf')
 pd.DataFrame(rows).to_csv(OUT + '_cells.csv', index=False)
