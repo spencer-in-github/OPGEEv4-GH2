@@ -60,13 +60,13 @@ a1.set_xticks(pos); a1.set_xticklabels([l for l, _ in STEPS], fontsize=6.2)
 a1.set_yticks(np.log10([0.1, 0.3, 1, 3, 10])); a1.set_yticklabels(['0.1', '0.3', '1', '3', '10'], fontsize=6.5)
 a1.set_ylim(np.log10(0.08), np.log10(60)); a1.set_xlim(-0.6, len(STEPS) - 0.4)
 a1.set_ylabel('Regulatory CI (kgCO$_2$eq/kgH$_2$)', fontsize=7.5)
-a1.set_title('c  Narrowing one prospect (84% H$_2$, 13% CH$_4$)', fontsize=8.5, loc='left', fontweight='bold')
+a1.set_title('e  Narrowing one prospect (84% H$_2$, 13% CH$_4$)', fontsize=8.5, loc='left', fontweight='bold')
 s = SOB[(SOB.basis == 'regulatory') & SOB.power_input]
 order = s.groupby('label').ST.max().sort_values(ascending=False).index[:9][::-1]
 regs = ['H2-rich', 'CH4-bearing', 'Acid-bearing']; col = {'H2-rich': '#1c5cab', 'CH4-bearing': '#1a9850', 'Acid-bearing': '#d95f02'}
 for k, g in enumerate(regs):
     x = s[s.regime == g].set_index('label').reindex(order)
-    a2.barh(np.arange(len(order)) + (k - 1) * 0.27, x.ST.fillna(0), height=0.27, color=col[g], label=g,
+    a2.barh(np.arange(len(order)) + (k - 1) * 0.27, x.ST.fillna(0), height=0.27, color=col[g], label={'H2-rich': 'H$_2$-rich', 'CH4-bearing': 'CH$_4$-bearing'}.get(g, g),
             xerr=x.ST_conf.fillna(0), error_kw=dict(lw=0.5, capsize=0))
 NICE = {'co2_pct': 'CO$_2$ fraction', 'ch4_pct': 'CH$_4$ fraction', 'h2_pct': 'H$_2$ fraction', 'h2s_pct': 'H$_2$S fraction',
         'reinject_surplus': 'tail-gas fate (H$_2$-rich)', 'eur_bcf_per_well': 'EUR per well', 'psa_suction_psia': 'PSA feed pressure',
@@ -75,6 +75,6 @@ NICE = {'co2_pct': 'CO$_2$ fraction', 'ch4_pct': 'CH$_4$ fraction', 'h2_pct': 'H
 a2.set_yticks(np.arange(len(order))); a2.set_yticklabels([NICE.get(o, o) for o in order], fontsize=6.3)
 a2.set_xlabel('Total Sobol index, log$_{10}$ regulatory CI', fontsize=7); a2.tick_params(labelsize=6.5)
 a2.legend(fontsize=6, frameon=False, loc='lower right'); a2.set_xlim(0, 1)
-a2.set_title('d  What drives CI (per regime)', fontsize=8.5, loc='left', fontweight='bold')
+a2.set_title('f  What drives CI (per regime)', fontsize=8.5, loc='left', fontweight='bold')
 plt.tight_layout(); plt.savefig(OUT + '.png', dpi=300); plt.savefig(OUT + '.pdf')
 print(R.round(2).to_string())
