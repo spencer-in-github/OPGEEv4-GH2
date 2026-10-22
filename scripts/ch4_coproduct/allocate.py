@@ -35,6 +35,17 @@ H2_PRICE = {'low': 1.0, 'central': 2.0, 'high': 5.0}   # USD/kg
 NG_PRICE = {'low': 2.26, 'central': 3.52, 'high': 6.0} # USD/MMBtu HHV (Henry Hub 2024, 2025, high)
 THRESH = [0.45, 2.4, 4.0]
 REINJ = ['GasReinjectionCompressor', 'GasReinjectionWell']
+TAIL_P = 14.7                                          # psia, PSA tail gas (PSA_waste_gas_P)
+REJECT_P = float(os.environ.get('REJECT_P', 101.5))    # psia, reject leaving CH4 recovery (7 bar; 14.7 = recompress from atm)
+RES_P_CFG3 = 4500.0                                    # psia, fixed res_press of configuration 3 (CH4_simple_water_inj.csv)
+
+
+def stage_work(ratio, k=1.4):
+    """Relative multistage compression work, OPGEE stage rule (fewest stages, <= 5, with stage ratio < 5)."""
+    e = (k - 1) / k
+    for n in range(1, 6):
+        if ratio ** (1 / n) < 5: break
+    return n * (ratio ** (e / n) - 1)
 
 
 def sales_kwh_per_nm3(p1=101.325, p2=7000., T=310., k=1.31, stages=2, eta=0.75, motor=0.95):
@@ -93,6 +104,7 @@ mol = pd.DataFrame({'H2': c.gas_comp_H2 * c.slip_rate, 'CH4': c.gas_comp_C1, 'N2
 mass = sum(mol[g] * MW[g] for g in mol)
 comp = pd.DataFrame({'mol_per_kg_tail': mol.sum(1) / mass * 1e3, 'xCH4_tail': mol.CH4 / mol.sum(1),
                      'wCH4_tail': mol.CH4 * MW['CH4'] / mass,
+                     'res_press': c.res_press,
                      'LHV_calc': (mol.H2 * MW['H2'] * LHV['H2'] + mol.CH4 * MW['CH4'] * LHV['CH4']) / mass}).reset_index()
 ty = ty.merge(comp, on=K)
 
@@ -100,6 +112,9 @@ surplus = 1 - ty.p_burn
 n_tail = ty.tail_kg * ty.mol_per_kg_tail                                     # mol/d
 n_ch4 = n_tail * ty.xCH4_tail
 f_rej = 1 - RECOVERY * ty.xCH4_tail                                          # reject / tail, molar
+# reject enters the reinjection compressor at REJECT_P instead of the tail-gas pressure; discharge = res_press + 500
+p_dis = np.where(ty.config == 'CH4_rich_high_P_withGWP', RES_P_CFG3, ty.res_press) + 500
+w_rej = np.array([stage_work(p / REJECT_P) / stage_work(p / TAIL_P) for p in p_dis])
 ch4_rec_kg = n_ch4 * RECOVERY * MW['CH4'] / 1e3
 rc_leak = ty.fug_CH4_rc_on / (ty.tail_kg * ty.wCH4_tail * surplus)           # CH4 leaked per CH4 compressed
 ty['CH4_leak_new'] = 2 * rc_leak * ch4_rec_kg
@@ -113,7 +128,7 @@ ty['GHG_reinj_all'] = ty.GHG_reinj_on / surplus                              # v
 ty['H2em_reinj_all'] = ty.H2em_fixed + ty.fug_H2_reinj_on / surplus
 ty['kWh_reinj_all'] = ty.kWh_other + ty.kWh_rc_on / surplus
 for lvl, u in UPGRADE_KWH.items():
-    ty[f'kWh_sales_{lvl}'] = (ty.kWh_other + ty.kWh_rc_on / surplus * f_rej + u * n_tail * NM3_MOL
+    ty[f'kWh_sales_{lvl}'] = (ty.kWh_other + ty.kWh_rc_on / surplus * f_rej * w_rej + u * n_tail * NM3_MOL
                               + SALES_KWH * ty.CH4_sold_kg * 1e3 / MW['CH4'] * NM3_MOL)
 
 cols = ['H2_kg', 'GHG_fixed', 'GHG_onsite_gen', 'GHG_reinj_on', 'GHG_reinj_sales', 'GHG_reinj_all', 'H2em_fixed',
