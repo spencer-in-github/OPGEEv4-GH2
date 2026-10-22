@@ -47,7 +47,7 @@ def fields(ax, m):
 
 # Hydrogen-rich column with tail-gas fate as the second axis (two bands): 0 = burn surplus, 1 = reinject surplus
 FATE = dict(title='Hydrogen-rich', short='Hydrogen-rich', kind='fate', sel=lambda d: d[d.regime == 'H2-rich'],
-            xb=np.arange(50, 100.1, 5), hx=4.0, ylab='Surplus tail gas', fmt='%g')
+            xb=np.arange(50, 100.1, 5), hx=4.0, ylab='Tail gas treatment', fmt='%g')
 BANDS = [(0, 'burn\nsurplus'), (1, 'reinject\nsurplus')]
 
 
