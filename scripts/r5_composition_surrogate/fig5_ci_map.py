@@ -18,7 +18,7 @@ norm = BoundaryNorm(EDGES, cmap.N)
 PW = [('onsite', 'Onsite tail gas', '#000000'), ('renewable', 'Renewable', '#1f5fbf'),
       ('grid', 'Grid (US avg)', '#7b2cbf'), ('diesel', 'Diesel', '#6e6e6e')]
 fig, axes = plt.subplots(1, 4, figsize=(7.2, 3.0))
-rows = []
+rows, filled = [], []
 for j, m in enumerate(MAPS):
     if m.get('kind') == 'fate':
         ax = axes[j]; s = m['sel'](d); x = s.gas_comp_H2.values; band = fate_band(s); xb = m['xb']; gx = np.linspace(xb[0], xb[-1], 401)
@@ -39,14 +39,28 @@ for j, m in enumerate(MAPS):
         ax.set_title(f"a  {m['short']}", fontsize=7.2, fontweight='bold', loc='left', pad=3)
         continue
     ax = axes[j]; s = m['sel'](d); x, y = s.gas_comp_H2.values, s[m['ycol']].values; xb, yb = m['xb'], m['yb']
-    for a0, a1 in zip(xb[:-1], xb[1:]):
-        for b0, b1 in zip(yb[:-1], yb[1:]):
+    med = np.full((len(xb) - 1, len(yb) - 1), np.nan)
+    for ia, (a0, a1) in enumerate(zip(xb[:-1], xb[1:])):
+        for ib, (b0, b1) in enumerate(zip(yb[:-1], yb[1:])):
             k = (x >= a0) & (x < a1) & (y >= b0) & (y < b1)
             if not k.any(): continue
-            ax.add_patch(Rectangle((a0, b0), a1 - a0, b1 - b0, facecolor=cmap(norm(np.median(s.onsite_reg.values[k]))),
-                                   edgecolor='white', lw=0.4))
+            med[ia, ib] = np.median(s.onsite_reg.values[k])
             rows.append(dict(map=m['title'], h2_lo=a0, y_lo=b0, n=int(k.sum()),
                              **{f'median_{p}': np.median(s[f'{p}_reg'].values[k]) for p, _, _ in PW}))
+    # empty in-range cells (composition below 100 mol%) take the median of their filled neighbours
+    inrange = np.add.outer(xb[:-1], yb[:-1]) < 100
+    while True:
+        gap = np.isnan(med) & inrange; fill = med.copy()
+        for ia, ib in zip(*np.where(gap)):
+            nb = med[max(ia - 1, 0):ia + 2, max(ib - 1, 0):ib + 2]
+            if (~np.isnan(nb)).any():
+                fill[ia, ib] = np.nanmedian(nb); filled.append((m['title'], xb[ia], yb[ib]))
+        if np.array_equal(fill, med, equal_nan=True): break
+        med = fill
+    for ia, (a0, a1) in enumerate(zip(xb[:-1], xb[1:])):
+        for ib, (b0, b1) in enumerate(zip(yb[:-1], yb[1:])):
+            if np.isnan(med[ia, ib]): continue
+            ax.add_patch(Rectangle((a0, b0), a1 - a0, b1 - b0, facecolor=cmap(norm(med[ia, ib])), edgecolor='white', lw=0.4))
     gx = np.linspace(xb[0], xb[-1], 201); gy = np.linspace(yb[0], yb[-1], 121)
     for p, lab, c in PW:
         for t, ls in [(0.45, (0, (0.1, 2.0))), (4.0, '-')]:
@@ -65,10 +79,11 @@ cb.set_label('Median regulatory CI, onsite tail-gas power (kgCO$_2$eq/kgH$_2$)',
 h = [Line2D([], [], color=c, lw=1.5) for _, _, c in PW] + [Line2D([], [], color='#555', lw=lw, ls=ls, dash_capstyle='round') for ls, lw in [((0, (0.1, 2.0)), 1.9), ('-', 1.3)]]
 fig.legend(h, [l for _, l, _ in PW] + ['CI = 0.45', 'CI = 4.0'], fontsize=6.5, ncol=3, loc='lower right',
            bbox_to_anchor=(0.99, 0.1), frameon=False, title='Median CI contour by power source', title_fontsize=7)
-fig.text(0.01, 0.005, 'Regulatory CI (no H$_2$ leakage). A missing line means that source stays on one side of the value everywhere. Hatched: above 100 mol%.\n'
+fig.text(0.01, 0.005, 'Regulatory CI (no H$_2$ leakage). A missing line means that source stays on one side of the value everywhere. Hatched: above 100 mol%. Empty cells filled from neighbours.\n'
          + ('Hydrogen-rich: trials that reinject surplus tail gas (burning it never meets 0.45); y-axis is PSA feed pressure, the next continuous driver after H$_2$.'
           if os.environ.get('ALT_PSA') else 'Hydrogen-rich: bands by fate of surplus PSA tail gas; vertical ticks mark where each source\'s median CI crosses 0.45 or 4.0.'),
          fontsize=5.4, color='#555')
 plt.subplots_adjust(left=0.085, right=0.99, top=0.9, bottom=0.44, wspace=0.42)
 plt.savefig(OUT + '.png', dpi=300); plt.savefig(OUT + '.pdf')
 pd.DataFrame(rows).to_csv(OUT + '_cells.csv', index=False)
+print('filled from neighbours:', filled)
