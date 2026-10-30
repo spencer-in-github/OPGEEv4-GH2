@@ -24,6 +24,7 @@ Scripts and data behind the Supplementary Figures and the generated Supplementar
 | Fig. 4, Sobol indices | `fig_s3_s4_surrogate.py` | `data/sobol_indices.csv` | `figures/figS4_surrogate_sobol.*` |
 | Fig. 5, methane co-product process flow | `fig_s5_ch4_pfd.py` | values in the script (means from `outputs/ch4_coproduct_per_trial.csv`) | `figures/figS5_ch4_coproduct_pfd.*` |
 | Fig. 6, methane co-product CI by allocation | `fig_s6_ch4_allocation.py` (`climate` argument for the climate-complete version) | `outputs/ch4_coproduct_per_trial.csv` | `figures/figS6_ch4_coproduct_allocation*.*` |
+| Fig. 7, CI against site-wide hydrogen leak rate | `fig_s7_h2_leakage.py` (after `note7_h2_leakage.py`) | `outputs/note7_h2_leakage_sweep_*.csv` | `figures/figS7_h2_leakage.*` |
 
 ## Supplementary Tables and generated data
 
@@ -34,6 +35,7 @@ Scripts and data behind the Supplementary Figures and the generated Supplementar
 | Table 6, regional grid factors | `outputs/subregion_ci_rescaled_full.csv` and `outputs/reference_values.csv`, from `regional_grid.py` |
 | Table 7 and Note 5 validation numbers | `outputs/validation_*.csv`, `outputs/validation_summary.json` (surrogate fit) |
 | Note 4.2 prospectivity statistics | `outputs/subregion_prospectivity.csv`, from `subregion_prospectivity.py` |
+| Table 8 and Note 7 numbers, hydrogen leakage and GWP | `outputs/note7_h2_leakage_summary_onsite.csv`, `outputs/note7_h2_leakage_summary_renewable.csv`, from `note7_h2_leakage.py` on `data/per_trial_r3r4.csv` |
 | Supplementary Data 1 | `outputs/Supplementary_Data_1.xlsx` |
 
 ## Order to rerun
@@ -47,6 +49,7 @@ python fig_s2_grid_prospectivity.py
 python fig_s3_s4_surrogate.py
 python fig_s5_ch4_pfd.py
 python fig_s6_ch4_allocation.py && python fig_s6_ch4_allocation.py climate
+python note7_h2_leakage.py && python fig_s7_h2_leakage.py
 ```
 
 `ch4_coproduct_allocate.py OUTDIR WELLSITE_LEAK_MC_DIR` rebuilds `outputs/ch4_coproduct_per_trial.csv` and `ch4_coproduct_summary.csv`. It needs the trial-year outputs of the Monte Carlo runs (`scripts/wellsite_leak_mc`, branch `claude/project-thread-jt3siv`), which are not stored here because of their size.
