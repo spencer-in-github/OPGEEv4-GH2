@@ -59,6 +59,7 @@ fig.text(0.01, 0.01, f'Methane-bearing developments (N={len(lt)}), imported powe
          'and sold, with no allocation (all emissions to H$_2$) or economic, energy or mass allocation. Box: 25th–75th percentile; line: 5th–95th;\n'
          'bar: median; dot: mean. Rows below: % of developments at or below each threshold.\nDashed thresholds: 0.45 (US top tier), 2.4 (UK), 4.0 (US, Korea, Canada) kgCO$_2$eq/kgH$_2$.',
          ha='left', va='bottom', fontsize=5.8, color=MUTED, linespacing=1.3)
-fig.subplots_adjust(left=0.17, right=0.95, top=0.86, bottom=0.34, wspace=0.12)
+fig.subplots_adjust(left=0.17, right=0.95, top=0.86, bottom=0.34, wspace=0.3)
 sfx = '' if B == 'regulatory' else '_climate'
+for ax in axs: ax.tick_params(labelleft=True)
 fig.savefig(FIG / f'figS6_ch4_coproduct_allocation{sfx}.png', dpi=300); fig.savefig(FIG / f'figS6_ch4_coproduct_allocation{sfx}.pdf')

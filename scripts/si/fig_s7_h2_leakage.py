@@ -41,5 +41,6 @@ for i, ab in enumerate('ab'):
 axs[0, 0].set_ylabel('Mean climate-complete CI (kgCO₂eq/kgH₂)')
 axs[1, 0].set_ylabel('Developments with climate-complete\nCI ≤ 0.45 kgCO₂eq/kgH₂ (%)')
 h, l = axs[0, 1].get_legend_handles_labels(); axs[1, 0].legend(h, l, frameon=False, fontsize=6, loc='upper right')
+for ax in axs.flat: ax.tick_params(labelbottom=True)
 plt.tight_layout()
 plt.savefig(FIG / 'figS7_h2_leakage.png', dpi=300); plt.savefig(FIG / 'figS7_h2_leakage.pdf')

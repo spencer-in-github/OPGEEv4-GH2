@@ -21,6 +21,9 @@ for ax, pw in zip(axs, PW):
     ax.set_xlim(.02, 40); ax.set_ylim(.02, 40); ax.set_title(PW[pw], fontsize=7); ax.tick_params(labelsize=6)
     ax.set_xlabel('Full-model CI (kgCO$_2$eq/kgH$_2$)', fontsize=6.5)
 axs[0].set_ylabel('Surrogate CI (kgCO$_2$eq/kgH$_2$)', fontsize=6.5); axs[0].legend(fontsize=5.5, markerscale=3, frameon=False, loc='upper left')
+for ax in axs:
+    ax.tick_params(labelleft=True)
+    for f in (ax.set_xticks, ax.set_yticks): f([0.1, 1, 10], ['0.1', '1', '10'])
 plt.tight_layout(); plt.savefig(FIG / 'figS3_surrogate_parity.png', dpi=300); plt.savefig(FIG / 'figS3_surrogate_parity.pdf'); plt.close()
 # sobol
 d = pd.read_csv(f'{S}/sobol_indices.csv'); d = d[d.basis == 'regulatory']
