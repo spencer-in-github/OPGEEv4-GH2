@@ -1,0 +1,12 @@
+# Analysis scripts (stages 3-8). The OPGEE model itself (stage 2) uses the conda environment in ../py3-opgee.yml.
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+matplotlib>=3.8
+scikit-learn>=1.4
+joblib>=1.3
+SALib>=1.4
+openpyxl>=3.1
+lxml>=5.0
+geopandas>=0.14
+rasterio>=1.3

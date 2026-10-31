@@ -1,0 +1,7 @@
+config,Combustion,Fugitives,Land-use,total
+CH4_rich_high_P_withGWP,1.3183,0.5716,0.0003,1.8902
+CH4_rich_low_P_withGWP,1.2014,0.5729,0.0003,1.7746
+H2_rich_high_P_withGWP,0.5981,0.1189,0.0003,0.7173
+H2_rich_low_P_withGWP,0.5703,0.1299,0.0003,0.7004
+acid_agr_withGWP,2.8865,0.407,0.0004,3.2938
+acid_dehyd_withGWP,2.0925,0.3573,0.0003,2.45
