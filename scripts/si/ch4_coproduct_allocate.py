@@ -32,7 +32,7 @@ MMBTU_KWH = 293.07107; NM3_MOL = 0.0224141; MMBTU_MJ = 1055.056
 RECOVERY = 0.95                                        # CH4 recovered from tail gas
 UPGRADE_KWH = {'low': 0.15, 'central': 0.25, 'high': 0.40}   # kWh per Nm3 tail gas fed to CH4 recovery
 H2_PRICE = {'low': 1.0, 'central': 2.0, 'high': 5.0}   # USD/kg
-NG_PRICE = {'low': 2.26, 'central': 3.52, 'high': 6.0} # USD/MMBtu HHV (Henry Hub 2024, 2025, high)
+NG_PRICE = {'low': 2.19, 'central': 3.52, 'high': 6.0} # USD/MMBtu HHV (EIA Henry Hub annual average 2024, 2025; high case)
 THRESH = [0.45, 2.4, 4.0]
 REINJ = ['GasReinjectionCompressor', 'GasReinjectionWell']
 TAIL_P = 14.7                                          # psia, PSA tail gas (PSA_waste_gas_P)
