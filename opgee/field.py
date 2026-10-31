@@ -1049,6 +1049,24 @@ class Field(Container):
 
         return process_loss_rate, loss_mat_gas_ave_df
 
+    def separation_loss_rate(self):
+        """
+        Component fugitive loss rate booked on Separation. get_component_fugitive() assigns the
+        wellhead, header, heater, meter, controller, chemical pump, compressor and liquids
+        unloading leaks to DownholePump. Those components exist whether or not the well is
+        pumped, so when DownholePump is absent or disabled they are booked on Separation instead.
+
+        :return: (pint.Quantity) loss rate as a fraction of the separator inlet stream
+        """
+        table = self.component_fugitive_table
+        loss_rate = table["Separation"]
+
+        pump = self.find_process("DownholePump", raiseError=False)
+        if pump is None or not pump.is_enabled():
+            loss_rate = loss_rate + table["DownholePump"]
+
+        return loss_rate
+
     def get_completion_and_workover_C1_rate(self):
         """
         Calculate the total C1 rate for completion and workover events in a well system.
