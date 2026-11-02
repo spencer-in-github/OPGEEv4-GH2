@@ -614,6 +614,11 @@ class Simulation(OpgeeObject):
         # Update values cached in Field instance
         field.cache_attributes()
 
+        # The component fugitive loss rates depend on per-well productivity (GOR, oil_prod,
+        # num_prod_wells), which trial data may have just changed. They are otherwise only
+        # computed once at model load, so recompute them here for this trial.
+        field.component_fugitive_table, field.loss_mat_gas_ave_df = field.get_component_fugitive()
+
         for process in field.processes():
             process.cache_attributes()
 

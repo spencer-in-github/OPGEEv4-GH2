@@ -136,3 +136,7 @@ launch.json
 opgee/.vscode
 DEPRECATED_launch_plugin.py
 DEPRECATED_runsim_plugin.py
+
+# raw OPGEE run directories for the paper (large; see paper/README.md)
+paper/runs/
+paper/outputs/data_package/

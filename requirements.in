@@ -6,6 +6,8 @@ dash-html-components
 dash-table
 dask
 dask-jobqueue
+flexparser
+flexsolve
 fluids
 future
 lxml
