@@ -99,7 +99,7 @@ trial gives the renewable and diesel cases as well.
 | Supplementary Table 3 and Note 6, methane co-product | `07_ch4_coproduct/ch4_coproduct_allocate.py` | `data/mc/` | `ch4_coproduct/ch4_coproduct_summary.csv`, `ch4_coproduct_per_trial.csv` |
 | Supplementary Figs. 5 and 6, co-product flow diagram and CI | `07_ch4_coproduct/fig_s5_ch4_pfd.py`, `fig_s6_ch4_allocation.py` | `ch4_coproduct/` | `figures/figS5_*`, `figures/figS6_*` |
 | Supplementary Table 8 and Note 7, hydrogen leakage | `08_h2_leakage/note7_h2_leakage.py` | `power/per_trial_r3r4.csv` | `h2_leakage/note7_*.csv` |
-| Supplementary Fig. 7, CI against leak rate | `08_h2_leakage/fig_s7_h2_leakage.py` | `h2_leakage/` | `figures/figS7_h2_leakage.*` |
+| Supplementary Fig. 7, CI against leak rate and against GWP | `08_h2_leakage/fig_s7_h2_leakage.py` | `h2_leakage/` | `figures/figS7_h2_leakage.*` |
 | Supplementary Data 1 | `06_si/supplementary_data_1.py` | `data/mc/`, `mc_summary/`, `inputs/mcs/` | `Supplementary_Data_1.xlsx` |
 
 Items without a script: Fig. 1 (schematic), main-text Table 1 and Supplementary Tables 4 and 5 (model inputs and

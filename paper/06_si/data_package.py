@@ -132,8 +132,10 @@ src_si = [
     ('FigS4', 'Supplementary Fig. 4: Sobol indices', pd.read_csv(sur / 'sobol_indices.csv')),
     ('FigS5', 'Supplementary Fig. 5: mean imported electricity and allocation shares, central recovery energy', cw[cw.upgrade_energy.isin(['central', '-'])]),
     ('FigS6', 'Supplementary Fig. 6: per-development CI by power source and allocation rule', tidy(ch4[ch4_cols])),
-    ('FigS7_onsite', 'Supplementary Fig. 7a,c: CI and share at or below 0.45 against site-wide H2 leak rate, onsite power', pd.read_csv(hl / 'note7_h2_leakage_sweep_onsite.csv')),
-    ('FigS7_renewable', 'Supplementary Fig. 7b,d: as above, renewable power', pd.read_csv(hl / 'note7_h2_leakage_sweep_renewable.csv')),
+    ('FigS7_leak_onsite', 'Supplementary Fig. 7a,e: CI and share at or below 0.45 against site-wide H2 leak rate (use gwp = 11.6), onsite power', pd.read_csv(hl / 'note7_h2_leakage_sweep_onsite.csv')),
+    ('FigS7_leak_renewable', 'Supplementary Fig. 7c,g: as above, renewable power', pd.read_csv(hl / 'note7_h2_leakage_sweep_renewable.csv')),
+    ('FigS7_gwp_onsite', 'Supplementary Fig. 7b,f: CI and share at or below 0.45 against hydrogen GWP at modelled leak rates, onsite power', pd.read_csv(hl / 'note7_gwp_sweep_onsite.csv')),
+    ('FigS7_gwp_renewable', 'Supplementary Fig. 7d,h: as above, renewable power', pd.read_csv(hl / 'note7_gwp_sweep_renewable.csv')),
 ]
 book(P / 'Source_Data_SI_figures.xlsx', 'Source Data for Supplementary Figs. 1-7', src_si, [('Units', 'CI in kgCO2eq/kgH2; EF in gCO2eq/kWh')])
 

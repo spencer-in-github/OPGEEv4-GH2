@@ -97,6 +97,19 @@ def main(power="onsite", seed=0):
                                "share_le_2.4": np.mean(c[:, j] <= 2.4),
                                "share_le_4.0": np.mean(c[:, j] <= 4.0)})
     pd.DataFrame(curves).to_csv(OUT / f"note7_h2_leakage_sweep_{power}.csv", index=False, float_format="%.5g")
+
+    # GWP sweep with each development's own modelled leak rate: CI = CI_regulatory + GWP * e
+    gsweep = np.linspace(0, 40, 81)
+    curves = []
+    for lab, m in groups:
+        m = np.asarray(m)
+        c = d.reg.values[m][:, None] + gsweep[None, :] * (d.L0 * d.G).values[m][:, None]
+        for j, gv in enumerate(gsweep):
+            curves.append({"group": lab, "gwp": gv, "mean_ci": c[:, j].mean(), "median_ci": np.median(c[:, j]),
+                           "share_le_0.45": np.mean(c[:, j] <= 0.45),
+                           "share_le_2.4": np.mean(c[:, j] <= 2.4),
+                           "share_le_4.0": np.mean(c[:, j] <= 4.0)})
+    pd.DataFrame(curves).to_csv(OUT / f"note7_gwp_sweep_{power}.csv", index=False, float_format="%.5g")
     return s
 
 
