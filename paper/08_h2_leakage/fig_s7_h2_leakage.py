@@ -49,7 +49,7 @@ for i, (power, pname) in enumerate(POWER):
 for ax in axs[:, 0]:
     ax.set_xlim(0, 10); ax.set_xlabel('Site-wide hydrogen leak rate (% of hydrogen handled)')
 for ax in axs[:, 1]:
-    ax.set_xlim(0, 40); ax.set_xlabel('Hydrogen GWP (kgCO₂eq/kgH₂)')
+    ax.set_xlim(0, 40); ax.set_xlabel('Hydrogen GWP (dimensionless)')
 axs[0, 0].set_title('Leak rate varied, GWP₁₀₀ = 11.6', fontsize=7.5, pad=10)
 axs[0, 1].set_title('GWP varied, modelled leak rates', fontsize=7.5, pad=10)
 for k, ax in enumerate(axs.flat):
