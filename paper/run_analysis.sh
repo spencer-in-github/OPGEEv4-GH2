@@ -7,6 +7,8 @@ run() { echo "== $1"; python "$@"; }
 run 03_process_runs/summarize.py
 run 04_main/fig2ab_distribution.py
 run 04_main/fig2c_process_breakdown.py
+run 04_main/fig2_combined.py
+run 04_main/ed_fig2_routes.py
 run 04_main/r3r4_data.py
 run 04_main/r3r4_numbers.py
 run 04_main/fig3_styled.py
@@ -18,6 +20,7 @@ run 05_surrogate/fit_surrogate.py
 run 05_surrogate/sobol.py
 run 05_surrogate/parity.py
 run 05_surrogate/fig5c.py
+run 05_surrogate/ed_fig3_narrowing.py
 run 06_si/regional_grid.py
 run 06_si/subregion_prospectivity.py
 run 06_si/fig_s1_prospectivity_map.py
@@ -29,6 +32,8 @@ run 07_ch4_coproduct/fig_s6_ch4_allocation.py regulatory
 run 07_ch4_coproduct/fig_s6_ch4_allocation.py climate
 run 08_h2_leakage/note7_h2_leakage.py
 run 08_h2_leakage/fig_s7_h2_leakage.py
+run 09_embodied/embodied_emissions.py
+run 09_embodied/fig_embodied.py
 if [ -f data/mc/trial_material_balance.csv.gz ]; then run 06_si/supplementary_data_1.py; fi
 run 06_si/data_package.py
 echo "All outputs in $(pwd)/outputs"

@@ -2,6 +2,18 @@
 [![codecov](https://codecov.io/gh/Stanford-EAO/OPGEEv4/branch/master/graph/badge.svg?token=NVziMt7tdD)](https://codecov.io/gh/Stanford-EAO/OPGEEv4)
 [![Coverage Status](https://coveralls.io/repos/github/Stanford-EAO/OPGEEv4/badge.svg?branch=master&t=xSjoF0)](https://coveralls.io/github/Stanford-EAO/OPGEEv4?branch=master)
 
+# OPGEEv4-GH2
+
+This repository extends OPGEE v4 to natural geologic hydrogen: hydrogen as a tracked species and product, hydrogen
+separation and pressure-swing adsorption, onsite tail-gas power generation with reinjection, imported-power options and a
+hydrogen GWP. It is the model behind the paper on the life-cycle carbon intensity of natural geologic hydrogen developments.
+
+**Reproducing the paper:** everything needed (sampled inputs, processed model results, analysis scripts, figures,
+Supplementary Data and Source Data) is in [`paper/`](paper/README.md). `bash paper/run_analysis.sh` rebuilds every
+result from the committed data in about five minutes.
+
+The rest of this file is the upstream OPGEE v4 documentation.
+
 # OPGEE v4
 
 OPGEEv4 is implemented as the `opgee` Python package, which provides classes, functions, 

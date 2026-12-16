@@ -45,7 +45,7 @@ P={'num_prod_wells':('Number of production wells','count'),'depth':('Reservoir d
    'gas_comp_H2S':('H2S in raw gas','mol%'),'gas_comp_N2':('N2 in raw gas (balance to 100%)','mol%'),
    'GOR':('Gas-to-oil ratio, year 1 (declines 10%/yr)','scf/bbl'),'WOR':('Water-to-oil ratio, year 1 (declines 10%/yr)','bbl/bbl'),
    'WGR':('Water-to-gas ratio (constant; LHS trials only, implied for random trials)','bbl/MMscf'),
-   'water_y1':('Water production, year 1','TODO(Spencer): confirm unit'),
+   'water_y1':('Water production, year 1 (WOR x 0.1 bbl/d nominal oil x 365 d)','bbl/yr'),
    'slip_rate':('PSA hydrogen slip to tail gas','fraction'),
    'PsaPreCompressor.suction_pressure':('PSA pre-compressor suction pressure','psia'),
    'onsite_generation_waste_gas_reinjection':('Tail-gas surplus handling (1 = reinject, 0 = burn without recovery)','binary')}
@@ -56,9 +56,11 @@ for c in order:
         v=g[p].dropna()
         if v.empty: continue
         const=v.nunique()==1
-        dist='Fixed' if const else ('Bernoulli (0/1)' if set(v.unique())<={0,1} else 'Uniform (inferred from samples)')
+        dist='Fixed' if const else ('Bernoulli (0/1)' if set(v.unique())<={0,1} else 'Uniform (Methods Table 1)')
         if p=='gas_comp_N2': dist='Balance (100% minus other components)'
         if p in('GOR','WOR','water_y1') and not const: dist='Derived / sampled; see Methods'
+        if p=='res_press' and not const: dist='Derived: sampled pressure gradient x depth'
+        if p=='onsite_generation_waste_gas_reinjection' and not const: dist='Random set: burned below 65 mol% H2; LHS set: Bernoulli, p = 0.3 burned (SI Note 3)'
         rows.append(dict(config_no=CFG[c][0],configuration=CFG[c][1],parameter=p,description=d,unit=u,distribution=dist,N=len(v),
             min=v.min(),P5=v.quantile(.05),median=v.median(),mean=v.mean(),P95=v.quantile(.95),max=v.max(),
             share_equal_1=(v==1).mean() if dist.startswith('Bernoulli') else np.nan))
@@ -153,16 +155,16 @@ wide=lpc.pivot_table(index=K,columns=['process','category'],values='CI',fill_val
 wide=wide.reset_index(); wide.insert(0,'config_no',wide.config.map(lambda c:CFG[c][0])); wide=wide.drop(columns='config').sort_values(['config_no','source','trial'])
 
 readme=[["Supplementary Data: Monte Carlo simulations of natural hydrogen developments",""],
-["Model","OPGEEv4-GH2 (branch claude/project-thread-jt3siv, commits 4b66a2b wellsite leaks without pump; cdb23f2 H2 GWP100 = 11.6), with the per-trial fugitive-rate fix."],
-["Boundary","Cradle-to-gate (exploration, drilling, production, surface processing, purification). Embodied emissions not included in these runs."],
-["Power supply","All runs here use onsite generation from PSA tail gas (power source i). Grid, renewable and diesel scenarios are TODO: not yet rerun on this baseline."],
+["Model","OPGEEv4-GH2 (this repository; model version described in paper/README.md): per-trial component leak rates, wellsite leaks booked on the separator without a downhole pump, H2 GWP100 = 11.6."],
+["Boundary","Cradle-to-gate (exploration, drilling, production, surface processing, purification). Embodied emissions are not included in these runs; Supplementary Note 8 estimates them separately."],
+["Power supply","All runs here use onsite generation from PSA tail gas (power source 1). Results with grid, renewable and diesel power are in Supplementary Data 2."],
 ["Lifetime","30-year field life. Years 0, 2, 4, 7, 11, 16, 22, 29 simulated; other years interpolated. CI = 30-yr GHG / 30-yr H2 product (log-linear interpolation, as in the manuscript). Process, gas, energy and stream breakdowns use linear interpolation, so their sums can differ slightly from CI; S8 process x category values are scaled to sum to CI."],
 ["Units","CI in kgCO2eq/kgH2 (H2 LHV 120.21 MJ/kg). Energy in MJ per kg H2 product, or mmbtu/d averaged over 30 years. Mass flows in t/d averaged over 30 years, or kg per kg H2 product. 't x d' = sum of daily rates over the 30 years."],
 ["Averaging","Configuration values are means over solved trials (unsolved trials excluded; a process absent in a trial counts as zero)."],
 ["Trials","Per configuration: 500 random-sampled (source = manuscript) + 500 Latin-hypercube (source = fill) trials; 5,186 of 6,000 solved."],
 ["Numbering","Configurations numbered as in the manuscript: (1) H2-rich high P, (2) H2-rich low P, (3) CH4-bearing high P, (4) CH4-bearing low P, (5) acid-bearing amine AGR, (6) acid-bearing dehydration-PSA."],
 ["Climate-complete vs regulatory CI","Climate-complete includes H2 leakage at GWP100 11.6 (Sand et al. 2023). Regulatory CI excludes H2 leakage: (GHG - 11.6 x H2 emitted) / H2 product."],
-["Known issues","TODO(Spencer): input distributions in S2 are inferred from the sampled values; replace with the distribution definitions from the original MCS setup. A few random trials have slightly negative N2 (to -0.054 mol%) from rounding the balance. Unit of water_y1 to confirm."],
+["Notes","S2 gives statistics of the sampled values; the sampling distributions are defined in main-text Table 1 and Supplementary Table 5, and composition closure in Supplementary Note 3. Two random-sampling hydrogen-rich trials have slightly negative N2 (-0.054 and -0.027 mol%; Supplementary Note 3)."],
 ["",""],["Sheet","Contents"],
 ["S1_Design","Configurations, processing, sampling design and solved counts"],
 ["S2_Input_summary","Statistics of every sampled input by configuration"],

@@ -99,7 +99,7 @@ sd3 = [
     ('Regional_grid', 'Mean CI with grid power in each eGRID2023 subregion (Supplementary Table 6)', pd.read_csv(si / 'subregion_ci_rescaled_full.csv')),
     ('Regional_reference', 'Reference mean CIs for Supplementary Table 6', pd.read_csv(si / 'reference_values.csv')),
     ('Subregion_prospectivity', 'USGS prospectivity statistics by eGRID subregion (Supplementary Note 4)', pd.read_csv(si / 'subregion_prospectivity.csv')),
-    ('Surrogate_validation', 'Surrogate accuracy on the held-out 20% by power source and CI basis (Supplementary Table 7)', pd.read_csv(sur / 'validation_by_power_source.csv')),
+    ('Surrogate_validation', 'Surrogate accuracy on the held-out test set (N = 1,198, about 20%) by power source and CI basis (Supplementary Table 7)', pd.read_csv(sur / 'validation_by_power_source.csv')),
     ('Surrogate_by_regime', 'Surrogate accuracy by regime and power source', pd.read_csv(sur / 'validation_by_regime.csv')),
     ('Sobol_indices', 'First-order (S1) and total (ST) Sobol indices with 95% confidence intervals (Supplementary Fig. 4)', pd.read_csv(sur / 'sobol_indices.csv')),
     ('CH4_coproduct_summary', 'Methane co-product CI by power source, recovery energy and allocation rule (Supplementary Table 3)', pd.read_csv(OUT / 'ch4_coproduct' / 'ch4_coproduct_summary.csv')),
@@ -116,19 +116,37 @@ src_main = [
     ('Fig3', 'Fig. 3a,b: per-development CI under each power source; CI with any imported emission factor EF is ext_noelec + EF x kWh_per_kg / 1000', tidy(r34[keys + ['regime', 'fate'] + ci])),
     ('Fig4', 'Fig. 4: share of developments (%) at or below each policy threshold', pd.read_csv(OUT / 'power' / 'r4_pqualify.csv')),
     ('Fig5_maps', 'Fig. 5a-d: median regulatory CI per composition cell under each power source', pd.read_csv(FIG / 'fig5_composition_ci_map_cells.csv')),
-    ('Fig5_envelopes', 'Fig. 5 composition envelopes: share qualifying per cell', pd.read_csv(FIG / 'fig5_composition_envelopes_cells.csv')),
-    ('Fig5_boundaries', 'Fig. 5 composition envelopes: impurity at the 50% boundary', pd.read_csv(FIG / 'fig5_composition_envelopes_boundaries.csv')),
-    ('Fig5e_narrowing', 'Fig. 5e: surrogate CI distribution as inputs become known', pd.read_csv(FIG / 'fig5c_surrogate_narrowing.csv')),
-    ('Fig5e_sobol', 'Fig. 5e: Sobol indices', pd.read_csv(sur / 'sobol_indices.csv')),
 ]
 book(P / 'Source_Data_main_figures.xlsx', 'Source Data for main-text Figs. 2-5', src_main, [('Units', 'CI in kgCO2eq/kgH2'), ('Fig. 1', 'Schematic; no data')])
+
+# ---------- Source Data, Extended Data figures
+bench = pd.DataFrame([('PEM electrolysis, wind', 1.83, 1.64, 2.09), ('PEM electrolysis, solar', 2.76, 2.60, 3.00),
+                      ('SMR with CCS', 4.37, 2.90, 8.30), ('ATR with CCS', 5.50, 4.11, 9.21), ('SMR, unabated', 10.4, 8.98, 14.1)],
+                     columns=['route', 'median', 'p5', 'p95'])
+bench['source'] = 'Henriksen et al. 2024, Int. J. Hydrogen Energy 49, 1221-1234 (NETL), Table S-1; cradle-to-gate, IPCC AR6 GWP100'
+src_ed = [
+    ('ED1_cells', 'Extended Data Fig. 1: share of developments (fraction) with regulatory CI at or below each threshold per composition cell, by power source; n = developments per cell',
+     pd.read_csv(FIG / 'fig5_composition_envelopes_cells.csv')),
+    ('ED1_boundaries', 'Extended Data Fig. 1: impurity content (or band) at which 50% of developments qualify, by power source',
+     pd.read_csv(FIG / 'fig5_composition_envelopes_boundaries.csv')),
+    ('ED2_developments', 'Extended Data Fig. 2 (top): climate-complete lifetime CI of every solved base development, onsite tail-gas power', tidy(lt[keys + ['CI']])),
+    ('ED2_summary', 'Extended Data Fig. 2 (top): summary statistics, pooled and by configuration', pd.read_csv(FIG / 'ed_fig2_routes_source.csv')),
+    ('ED2_other_routes', 'Extended Data Fig. 2 (bottom): CI of other production routes (median and 5th-95th percentiles)', bench),
+    ('ED3_narrowing', 'Extended Data Fig. 3: surrogate-predicted regulatory CI as inputs become known (median, P5-P95, % at or below 0.45 and 4.0)',
+     pd.read_csv(FIG / 'ed_fig3_narrowing_narrowing.csv')),
+]
+book(P / 'Source_Data_Extended_Data.xlsx', 'Source Data for Extended Data Figs. 1-3', src_ed, [('Units', 'CI in kgCO2eq/kgH2')])
+ED = P / 'extended_data'; ED.mkdir(exist_ok=True)
+for src, dst in [('fig5_composition_envelopes', 'Extended_Data_Fig1'), ('ed_fig2_routes', 'Extended_Data_Fig2'), ('ed_fig3_narrowing', 'Extended_Data_Fig3')]:
+    for ext in ('pdf', 'png'):
+        if (FIG / f'{src}.{ext}').exists(): shutil.copy(FIG / f'{src}.{ext}', ED / f'{dst}.{ext}')
 
 # ---------- Source Data, Supplementary figures
 cw = pd.read_csv(OUT / 'ch4_coproduct' / 'ch4_coproduct_summary.csv')
 src_si = [
     ('FigS1', 'Supplementary Fig. 1: eGRID subregion emission factors and USGS prospectivity statistics (the raster is in the code repository, data/external/map)', pd.read_csv(si / 'subregion_prospectivity.csv').merge(pd.read_csv(si / 'subregion_ci_rescaled_full.csv')[['sub', 'EF']], on='sub', how='left')),
     ('FigS2', 'Supplementary Fig. 2: subregion emission factors, prospectivity and CI with grid power', pd.read_csv(si / 'subregion_ci_rescaled_full.csv')),
-    ('FigS3', 'Supplementary Fig. 3: full-model and surrogate CI on the held-out 20%', tidy(pd.read_csv(sur / 'test_predictions.csv'))),
+    ('FigS3', 'Supplementary Fig. 3: full-model and surrogate CI on the held-out test set (N = 1,198)', tidy(pd.read_csv(sur / 'test_predictions.csv'))),
     ('FigS4', 'Supplementary Fig. 4: Sobol indices', pd.read_csv(sur / 'sobol_indices.csv')),
     ('FigS5', 'Supplementary Fig. 5: mean imported electricity and allocation shares, central recovery energy', cw[cw.upgrade_energy.isin(['central', '-'])]),
     ('FigS6', 'Supplementary Fig. 6: per-development CI by power source and allocation rule', tidy(ch4[ch4_cols])),
@@ -136,8 +154,11 @@ src_si = [
     ('FigS7_leak_renewable', 'Supplementary Fig. 7c,g: as above, renewable power', pd.read_csv(hl / 'note7_h2_leakage_sweep_renewable.csv')),
     ('FigS7_gwp_onsite', 'Supplementary Fig. 7b,f: CI and share at or below 0.45 against hydrogen GWP at modelled leak rates, onsite power', pd.read_csv(hl / 'note7_gwp_sweep_onsite.csv')),
     ('FigS7_gwp_renewable', 'Supplementary Fig. 7d,h: as above, renewable power', pd.read_csv(hl / 'note7_gwp_sweep_renewable.csv')),
+    ('FigS8', 'Supplementary Fig. 8: embodied emissions per development (well steel, cement and mud, surface equipment, transport), onsite power (Supplementary Note 8)',
+     tidy(pd.read_csv(OUT / 'embodied' / 'embodied_per_trial.csv'))),
+    ('FigS8_summary', 'Supplementary Fig. 8: embodied-emission summary by configuration', pd.read_csv(OUT / 'embodied' / 'embodied_summary.csv')),
 ]
-book(P / 'Source_Data_SI_figures.xlsx', 'Source Data for Supplementary Figs. 1-7', src_si, [('Units', 'CI in kgCO2eq/kgH2; EF in gCO2eq/kWh')])
+book(P / 'Source_Data_SI_figures.xlsx', 'Source Data for Supplementary Figs. 1-8', src_si, [('Units', 'CI in kgCO2eq/kgH2; EF in gCO2eq/kWh')])
 
 # ---------- machine-readable copies of the intermediate data
 for f in [MC / 'lifetime_trials.csv', MC / 'lifetime_ci_by_process_category.csv', MC / 'lifetime_energy_by_process.csv',

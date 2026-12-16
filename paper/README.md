@@ -81,15 +81,19 @@ trial gives the renewable and diesel cases as well.
 | Paper item | Script | Main inputs | Outputs (in `outputs/`) |
 | --- | --- | --- | --- |
 | Abstract and Results: CI distribution (5th–95th percentile 0.35–4.4, median 1.3, mean 1.79 kgCO₂eq/kgH₂) | `03_process_runs/summarize.py` | `data/mc/lifetime_trials.csv` | `mc_summary/ci_summary_all_trials.csv` |
+| Fig. 2 as submitted (a, b and c in one figure) | `04_main/fig2_combined.py` | `data/mc/` lifetime and trial-year tables | `figures/fig2_combined.*` |
 | Fig. 2a,b, CI distribution and by configuration | `04_main/fig2ab_distribution.py` | `data/mc/lifetime_trials.csv` | `figures/fig2ab_all_sim_distribution.*` |
 | Fig. 2c, CI by process and hydrogen purity | `04_main/fig2c_process_breakdown.py` | `data/mc/` lifetime and trial-year tables | `figures/fig2c_process_breakdown_by_h2.*`, `fig2c_process_breakdown_by_h2_values.csv` |
 | Power-source results: break-even and tail-gas power emission factors, hydrogen-leakage effect, policy shares (Results and Supplementary Table 2) | `04_main/r3r4_data.py`, then `04_main/r3r4_numbers.py` | `data/power/per_trial_ci_by_power_source.csv`, `data/mc/` | `power/per_trial_r3r4.csv`, `power/R3_R4_numbers.md`, `power/r4_pqualify.csv` |
 | Fig. 3a,b, CI by power source and against grid emission factor | `04_main/fig3_styled.py` | `power/per_trial_r3r4.csv` | `figures/fig3a_*`, `figures/fig3b_*` |
 | Fig. 4, probability of meeting each policy threshold | `04_main/fig4.py regulatory` (and `climate`) | `power/r4_pqualify.csv` | `figures/fig4_pqualify_*` |
-| Fig. 5a–d, composition maps | `04_main/fig5_ci_map.py`, `04_main/fig5.py` | `data/power/per_trial_ci_by_power_source.csv` | `figures/fig5_composition_ci_map.*`, `figures/fig5_composition_envelopes.*` and cell tables |
+| Fig. 5a–d, composition maps | `04_main/fig5_ci_map.py` | `data/power/per_trial_ci_by_power_source.csv` | `figures/fig5_composition_ci_map.*` and `fig5_composition_ci_map_cells.csv` |
+| Extended Data Fig. 1, probability of qualifying across composition space | `04_main/fig5.py` | `data/power/per_trial_ci_by_power_source.csv` | `figures/fig5_composition_envelopes.*` and cell and boundary tables |
+| Extended Data Fig. 2, comparison with other hydrogen routes | `04_main/ed_fig2_routes.py` | `data/power/per_trial_ci_by_power_source.csv` (base developments); NETL benchmarks (Henriksen et al. 2024, Table S-1) in the script | `figures/ed_fig2_routes.*`, `ed_fig2_routes_source.csv` |
 | Surrogate model, Supplementary Table 7 and Note 5 accuracy | `05_surrogate/fit_surrogate.py` | `data/power/per_trial_ci_by_power_source.csv` | `surrogate/ci_surrogate_gbm.joblib`, `surrogate/validation_*.csv`, `surrogate/test_predictions.csv` |
 | Sobol indices (Note 5) | `05_surrogate/sobol.py` | the surrogate model | `surrogate/sobol_indices.csv` |
 | Fig. 5e, screening example and Sobol ranking | `05_surrogate/fig5c.py` | the surrogate model and Sobol indices | `figures/fig5c_surrogate.*` |
+| Extended Data Fig. 3, narrowing one prospect with the surrogate | `05_surrogate/ed_fig3_narrowing.py` | the surrogate model | `figures/ed_fig3_narrowing.*`, `ed_fig3_narrowing_narrowing.csv` |
 | Screening tool | `05_surrogate/predict_ci.py --h2 84 --ch4 13 --co2 2 --power renewable` | the surrogate model | printed CI distribution |
 | Supplementary Table 6 and Note 4 regional numbers | `06_si/regional_grid.py` | `power/per_trial_r3r4.csv`, `data/external/egrid2023_subregion_ef.csv` | `si/subregion_ci_rescaled_full.csv`, `si/reference_values.csv` |
 | Note 4 prospectivity statistics | `06_si/subregion_prospectivity.py` | `data/external/map/` | `si/subregion_prospectivity.csv` |
@@ -100,6 +104,7 @@ trial gives the renewable and diesel cases as well.
 | Supplementary Figs. 5 and 6, co-product flow diagram and CI | `07_ch4_coproduct/fig_s5_ch4_pfd.py`, `fig_s6_ch4_allocation.py` | `ch4_coproduct/` | `figures/figS5_*`, `figures/figS6_*` |
 | Supplementary Table 8 and Note 7, hydrogen leakage | `08_h2_leakage/note7_h2_leakage.py` | `power/per_trial_r3r4.csv` | `h2_leakage/note7_*.csv` |
 | Supplementary Fig. 7, CI against leak rate and against GWP | `08_h2_leakage/fig_s7_h2_leakage.py` | `h2_leakage/` | `figures/figS7_h2_leakage.*` |
+| Supplementary Note 8 and Fig. 8, embodied emissions | `09_embodied/embodied_emissions.py`, `09_embodied/fig_embodied.py` | `data/mc/lifetime_trials.csv`, trial-year energy | `embodied/embodied_per_trial.csv`, `embodied/embodied_summary.csv`, `figures/figS_embodied.*` |
 | Supplementary Data 1 | `06_si/supplementary_data_1.py` | `data/mc/`, `mc_summary/`, `inputs/mcs/` | `Supplementary_Data_1.xlsx` |
 
 Items without a script: Fig. 1 (schematic), main-text Table 1 and Supplementary Tables 4 and 5 (model inputs and
@@ -114,8 +119,10 @@ leaks booked on the separator when there is no downhole pump, hydrogen GWP₁₀
 
 ## Checks
 
-- `bash run_analysis.sh` from the committed data reproduces every output behind the manuscript and SI: all 27 output tables
-  match the files used in the paper to floating-point precision (largest difference 5e-10), and `R3_R4_numbers.md` is identical.
+- `bash run_analysis.sh` from the committed data reproduces every output behind the manuscript and SI: all committed output
+  tables match the files used in the paper to floating-point precision, and `R3_R4_numbers.md` is identical (rechecked
+  15 Dec 2026 with scikit-learn 1.9.1). With a newer scikit-learn the surrogate refits slightly differently: validation
+  statistics move by up to 0.3 percentage points and Extended Data Fig. 3 values by less than 0.01.
 - `process_level.py` and `material_balance.py` run on the raw base-case runs rebuild `data/mc/` exactly (largest difference
   3e-11), and `supplementary_data_1.py` then rebuilds Supplementary Data 1 cell for cell.
 - The raw imported-power runs were not kept, so `analyze_power_runs.py` has not been rerun end to end since the paper's
@@ -127,4 +134,6 @@ leaks booked on the separator when there is no downhole pump, hydrogen GWP₁₀
 `python 06_si/data_package.py` (after `run_analysis.sh`) writes the files submitted with the paper to
 `outputs/data_package/`: Supplementary Data 1 (Monte Carlo inputs and results), Supplementary Data 2 (per-development
 results by power source, tail-gas fate and methane co-product), Supplementary Data 3 (summary tables behind the
-Supplementary Tables), Source Data for the main and Supplementary figures, and CSV copies of the intermediate data.
+Supplementary Tables), Source Data for the main, Extended Data and Supplementary figures, the Extended Data figure files
+(`extended_data/Extended_Data_Fig1-3.pdf`), and CSV copies of the intermediate data. The package is about 56 MB and is not
+committed (`.gitignore`); rebuild it with the two commands above.
