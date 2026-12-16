@@ -1,0 +1,43 @@
+group,process,category,mean_CI
+"Acid, amine AGR",AcidGasRemoval,Combustion,2.84338
+"Acid, amine AGR",AcidGasRemoval,Fugitives,0.14679
+"Acid, amine AGR",DownholePump,Fugitives,0.20171
+"Acid, amine AGR",Drilling,Combustion,0.01442
+"Acid, amine AGR",Drilling,Land-use,0.0004
+"Acid, amine AGR",Exploration,Combustion,0.00448
+"Acid, amine AGR",GasReinjectionCompressor,Fugitives,0.00048
+"Acid, amine AGR",GasReinjectionWell,Fugitives,0.0057
+"Acid, amine AGR",OnsiteElectricityGeneration,Combustion,0.02418
+"Acid, amine AGR",PsaPreCompressor,Fugitives,0.00098
+"Acid, amine AGR",Separation,Fugitives,0.0294
+"Acid, amine AGR",SourGasCompressor,Fugitives,0.00152
+"Acid, amine AGR",SourGasInjection,Fugitives,0.02043
+"Acid, dehydration + PSA",DownholePump,Fugitives,0.13463
+"Acid, dehydration + PSA",Drilling,Combustion,0.00912
+"Acid, dehydration + PSA",Drilling,Land-use,0.00025
+"Acid, dehydration + PSA",Exploration,Combustion,0.00268
+"Acid, dehydration + PSA",GasDehydration,Combustion,0.00971
+"Acid, dehydration + PSA",GasDehydration,Fugitives,0.19384
+"Acid, dehydration + PSA",GasReinjectionCompressor,Fugitives,0.00053
+"Acid, dehydration + PSA",GasReinjectionWell,Fugitives,0.00764
+"Acid, dehydration + PSA",OnsiteElectricityGeneration,Combustion,2.07094
+"Acid, dehydration + PSA",PsaPreCompressor,Fugitives,0.00101
+"Acid, dehydration + PSA",Separation,Fugitives,0.01961
+CH4-bearing,DownholePump,Fugitives,0.21788
+CH4-bearing,Drilling,Combustion,0.01169
+CH4-bearing,Drilling,Land-use,0.00032
+CH4-bearing,Exploration,Combustion,0.00372
+CH4-bearing,GasReinjectionCompressor,Fugitives,0.00481
+CH4-bearing,GasReinjectionWell,Fugitives,0.06545
+CH4-bearing,OnsiteElectricityGeneration,Combustion,1.24434
+CH4-bearing,PsaPreCompressor,Fugitives,0.00389
+CH4-bearing,Separation,Fugitives,0.28023
+H2-rich,DownholePump,Fugitives,0.05635
+H2-rich,Drilling,Combustion,0.01018
+H2-rich,Drilling,Land-use,0.00028
+H2-rich,Exploration,Combustion,0.00319
+H2-rich,GasReinjectionCompressor,Fugitives,0.00023
+H2-rich,GasReinjectionWell,Fugitives,0.00314
+H2-rich,OnsiteElectricityGeneration,Combustion,0.57047
+H2-rich,PsaPreCompressor,Fugitives,0.00086
+H2-rich,Separation,Fugitives,0.06394

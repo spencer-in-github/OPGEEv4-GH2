@@ -1,0 +1,36 @@
+group,process,share
+"Acid, amine AGR",AcidGasRemoval,0.86286
+"Acid, amine AGR",DownholePump,0.00576
+"Acid, amine AGR",Drilling,0.0035
+"Acid, amine AGR",Exploration,0.00119
+"Acid, amine AGR",GasReinjectionCompressor,0.05784
+"Acid, amine AGR",PsaPreCompressor,0.05564
+"Acid, amine AGR",Separation,0.00156
+"Acid, amine AGR",SourGasCompressor,0.00928
+"Acid, amine AGR",WaterInjection,0.00136
+"Acid, amine AGR",WaterTreatment,0.001
+"Acid, dehydration + PSA",DownholePump,0.02952
+"Acid, dehydration + PSA",Drilling,0.0168
+"Acid, dehydration + PSA",Exploration,0.00474
+"Acid, dehydration + PSA",GasDehydration,0.05245
+"Acid, dehydration + PSA",GasReinjectionCompressor,0.55248
+"Acid, dehydration + PSA",PsaPreCompressor,0.32267
+"Acid, dehydration + PSA",Separation,0.00856
+"Acid, dehydration + PSA",WaterInjection,0.00766
+"Acid, dehydration + PSA",WaterTreatment,0.00512
+CH4-bearing,DownholePump,0.01277
+CH4-bearing,Drilling,0.01557
+CH4-bearing,Exploration,0.00471
+CH4-bearing,GasReinjectionCompressor,0.68934
+CH4-bearing,PsaPreCompressor,0.24057
+CH4-bearing,Separation,0.00309
+CH4-bearing,WaterInjection,0.02978
+CH4-bearing,WaterTreatment,0.00418
+H2-rich,DownholePump,0.03349
+H2-rich,Drilling,0.04642
+H2-rich,Exploration,0.0128
+H2-rich,GasReinjectionCompressor,0.34212
+H2-rich,PsaPreCompressor,0.4757
+H2-rich,Separation,0.00546
+H2-rich,WaterInjection,0.07279
+H2-rich,WaterTreatment,0.01122
